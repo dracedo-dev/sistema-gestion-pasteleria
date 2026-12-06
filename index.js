@@ -22,8 +22,9 @@ app.use(cors({
     credentials: true
 }));
 
-// Servir archivos estáticos del frontend
+// Servir archivos estáticos del frontend y de src/public
 app.use(express.static(path.join(__dirname, 'src/views')));
+app.use(express.static(path.join(__dirname, 'src/public')));
 
 // 📂 Habilitar la carpeta uploads de la raíz de forma pública y estática
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));

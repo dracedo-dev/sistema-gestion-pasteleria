@@ -6,43 +6,56 @@
     <title>Menú - Pastelería Artesanal</title>
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Estilos propios de la vista -->
+    <link rel="stylesheet" href="style.css">
 </head>
-<body class="bg-light">
+<body>
 
     <!-- Navbar Superior -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+    <nav class="navbar navbar-expand-lg navbar-pasteleria mb-3 shadow-sm">
         <div class="container">
             <a class="navbar-brand fw-bold" href="#">🧁 Pastelería Artesanal</a>
-            <div class="d-flex">
-                <span id="nombreUsuarioLogueado" class="text-white align-self-center me-3"></span>
+            <div class="d-flex align-items-center">
+                <span id="nombreUsuarioLogueado" class="align-self-center me-3"></span>
                 <button class="btn btn-outline-light btn-sm" onclick="cerrarSesion()">Cerrar Sesión</button>
             </div>
         </div>
     </nav>
-    <!--  BANNER DE SORTEO ACTIVO (Dinámico) -->
-    <div class="container mt-4" id="seccionSorteoCliente" style="display: none;">
-        <div class="card bg-gradient text-white shadow-lg border-0 rounded-4 overflow-hidden" style="background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);">
+
+    <!-- BANNER DE SORTEO ACTIVO (Dinámico) -->
+    <div class="container mt-3" id="seccionSorteoCliente" style="display: none;">
+        <div class="card banner-sorteo shadow-lg overflow-hidden">
             <div class="card-body p-4 p-md-5 d-flex justify-content-between align-items-center flex-wrap">
                 <div class="pe-3 mb-3 mb-md-0" style="max-width: 75%;">
-                    <span class="badge bg-light text-dark mb-2 px-3 py-1 fw-bold text-uppercase rounded-pill">🎉 ¡Sorteo Especial Activo!</span>
-                    <h3 id="clienteSorteoTitulo" class="fw-bold mb-2 text-dark">Cargando sorteo...</h3>
-                    <p id="clienteSorteoDesc" class="mb-0 fs-5 text-secondary">Participa ahora y gana increíbles premios artesanales.</p>
+                    <span class="badge badge-sorteo mb-2 px-3 py-1 fw-bold text-uppercase rounded-pill">🎉 ¡Sorteo Especial Activo!</span>
+                    <h3 id="clienteSorteoTitulo" class="fw-bold mb-2 text-white">Cargando sorteo...</h3>
+                    <p id="clienteSorteoDesc" class="mb-0 fs-5 text-white-50">Participa ahora y gana increíbles premios artesanales.</p>
                 </div>
                 <div>
-                    <a id="clienteSorteoEnlace" href="#" target="_blank" class="btn btn-light btn-lg px-4 py-3 fw-bold text-danger shadow-sm rounded-pill">
+                    <a id="clienteSorteoEnlace" href="#" target="_blank" class="btn btn-sorteo btn-lg px-4 py-3 shadow-sm rounded-pill">
                         ✨ ¡Participar Aquí!
                     </a>
                 </div>
             </div>
         </div>
     </div>
+
     <!-- Contenedor Principal del Catálogo -->
     <div class="container my-4">
-        <div class="row mb-4">
-            <div class="col-12">
-                <h2 class="fw-bold">Nuestro Menú</h2>
-                <p class="text-muted">Elige tus productos favoritos y personaliza tu pedido</p>
+        <div class="barra-superior-menu mb-4">
+            <div>
+                <h2 class="fw-bold titulo-menu mb-1">Nuestro Menú</h2>
+                <p class="subtitulo-menu mb-0">Elige tus productos favoritos y personaliza tu pedido</p>
             </div>
+
+            <!-- Botón del Carrito en la parte superior derecha -->
+            <button class="btn btn-carrito-top shadow position-relative"
+                    data-bs-toggle="offcanvas"
+                    data-bs-target="#offcanvasCarrito"
+                    aria-label="Abrir carrito">
+                🛒 Carrito
+                <span id="contadorCarrito" class="position-absolute top-0 start-100 translate-middle badge rounded-pill badge-carrito-top">0</span>
+            </button>
         </div>
 
         <!-- Grid de Productos -->
@@ -51,22 +64,13 @@
         </div>
     </div>
 
-    <!-- Botón flotante del Carrito -->
-    <div class="position-fixed bottom-0 end-0 m-4" style="z-index: 1000;">
-        <button class="btn btn-primary rounded-circle p-3 shadow-lg position-relative" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCarrito">
-            🛒
-            <span id="contadorCarrito" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">0</span>
-        </button>
-    </div>
-
     <!-- Offcanvas / Sidebar del Carrito y Checkout -->
     <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasCarrito">
-        <div class="offcanvas-header bg-dark text-white">
+        <div class="offcanvas-header offcanvas-header-pasteleria">
             <h5 class="offcanvas-title" id="tituloOffcanvas">🛒 Tu Carrito de Compras</h5>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
         </div>
         <div class="offcanvas-body d-flex flex-column justify-content-between">
-            <!-- Contenedor dinámico que cambia entre Carrito y Checkout de Pago -->
             <div id="contenidoOffcanvas" class="flex-grow-1 overflow-auto">
                 <!-- Se renderiza vía JS -->
             </div>
@@ -79,21 +83,26 @@
 
     <!-- MODAL DE PERSONALIZACIÓN (TOPPINGS) -->
     <div class="modal fade" id="modalPersonalizar" tabindex="-1">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header bg-primary text-white">
-                    <h5 class="modal-title" id="tituloModalProducto">Personalizar Producto</h5>
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="modal-header modal-header-pasteleria">
+                    <h5 class="modal-title fw-bold" id="tituloModalProducto">Personalizar Producto</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <p class="text-muted small">Selecciona los toppings o adicionales que deseas incluir:</p>
+                    <!-- Imagen promocional del producto seleccionado -->
+                    <div class="mb-3 text-center">
+                        <img id="imagenModalProducto" src="" alt="Vista del producto" class="img-producto-modal">
+                    </div>
+
+                    <p class="fw-semibold small mb-2 texto-menu">Selecciona los toppings o adicionales que deseas incluir:</p>
                     <div id="listaToppingsModal" class="mb-3">
-                        <p class="text-muted small">Cargando toppings...</p>
+                        <p class="texto-secundario small">Cargando toppings...</p>
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="button" class="btn btn-primary" onclick="confirmarAgregadoConToppings()">Añadir al Carrito</button>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-outline-secondary rounded-3" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-accion-primaria rounded-3 px-4 fw-semibold" onclick="confirmarAgregadoConToppings()">Añadir al Carrito</button>
                 </div>
             </div>
         </div>
@@ -104,6 +113,7 @@
     
     <script>
         const API = 'http://localhost:3000/api';
+        const IMAGEN_FALLBACK = 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=800&q=80';
         let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
         let productoSeleccionadoTemporal = null;
         let tieneDescuentoFrecuencia = false; 
@@ -113,6 +123,35 @@
         if (usuarioGuardado && usuarioGuardado.nombre_completo) {
             document.getElementById('nombreUsuarioLogueado').innerText = `Hola, ${usuarioGuardado.nombre_completo}`;
         }
+
+        const MAPA_IMAGENES_LOCALES = {
+            'cheesecake': '/img/productos/cheesecake.jpeg',
+            'choco torta': '/img/productos/choco_torta.jpeg',
+            'chocotorta': '/img/productos/choco_torta.jpeg',
+            'chocolates': '/img/productos/chocolates.jpeg',
+            'flan': '/img/productos/flan.jpeg',
+            'pastafrola': '/img/productos/pastafrola.jpeg',
+            'red velvet': '/img/productos/red_velvet.jpeg',
+            'torta oreo': '/img/productos/torta_oreo.jpeg'
+        };
+
+        function obtenerUrlImagen(producto) {
+            const url = (producto?.imagen_url || producto?.imagen || '').trim();
+            if (url) {
+                if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('/')) {
+                    return url;
+                }
+                return `/${url}`;
+            }
+
+            const nombreNormalizado = (producto?.nombre_producto || '').toLowerCase().trim();
+            if (MAPA_IMAGENES_LOCALES[nombreNormalizado]) {
+                return MAPA_IMAGENES_LOCALES[nombreNormalizado];
+            }
+
+            return IMAGEN_FALLBACK;
+        }
+
 
         function cerrarSesion() {
             localStorage.removeItem('usuarioLogueado');
@@ -142,7 +181,7 @@
         function mostrarBannerDescuento() {
             const contenedorPrincipal = document.querySelector('.container.my-4');
             const banner = document.createElement('div');
-            banner.className = 'alert alert-success alert-dismissible fade show shadow-sm mb-4';
+            banner.className = 'alert alert-dismissible fade show shadow-sm mb-4 alerta-frecuencia';
             banner.innerHTML = `
                 <strong>🎉 ¡Felicitaciones!</strong> Has alcanzado los pedidos requeridos. <strong>¡Tu próximo pedido tiene un 15% de descuento automático</strong> por cliente frecuente!
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
@@ -152,7 +191,6 @@
 
         async function cargarCatalogoCliente() {
             try {
-                // 🌟 Cambiamos a la ruta pública que filtra solo productos activos y de categorías activas
                 const res = await fetch(`${API}/productos/publicos`);
                 const productos = await res.json();
                 
@@ -160,22 +198,29 @@
                 if (!contenedor) return;
 
                 if (productos.length === 0) {
-                    contenedor.innerHTML = `<div class="col-12 text-center text-muted">No hay productos disponibles en este momento.</div>`;
+                    contenedor.innerHTML = `<div class="col-12 text-center texto-secundario">No hay productos disponibles en este momento.</div>`;
                     return;
                 }
 
                 contenedor.innerHTML = productos.map(p => {
                     const precioReal = p.precio_base ?? p.precio ?? p.precio_venta ?? 0;
+                    const imagenSrc = obtenerUrlImagen(p);
+                    const prodSerializado = JSON.stringify({ ...p, precio: precioReal, imagen_resuelta: imagenSrc }).replace(/'/g, "&#39;");
+
                     return `
                         <div class="col-md-4 mb-4">
-                            <div class="card h-100 shadow-sm border-0">
+                            <div class="card card-producto h-100 shadow-sm">
+                                <img src="${imagenSrc}"
+                                     alt="${p.nombre_producto}"
+                                     class="img-producto-card"
+                                     onerror="this.onerror=null;this.src='${IMAGEN_FALLBACK}';">
                                 <div class="card-body d-flex flex-column justify-content-between">
                                     <div>
-                                        <h5 class="card-title fw-bold text-dark">${p.nombre_producto}</h5>
-                                        <p class="text-muted small">${p.descripcion || 'Delicioso producto artesanal.'}</p>
-                                        <h6 class="text-success fw-bold fs-5">$${parseFloat(precioReal).toFixed(2)}</h6>
+                                        <h5 class="card-title fw-bold titulo-menu">${p.nombre_producto}</h5>
+                                        <p class="small texto-secundario">${p.descripcion || 'Delicioso producto artesanal.'}</p>
+                                        <h6 class="precio-producto fw-bold fs-5">$${parseFloat(precioReal).toFixed(2)}</h6>
                                     </div>
-                                    <button class="btn btn-outline-primary mt-3 w-100" onclick='abrirModalPersonalizacion(${JSON.stringify({...p, precio: precioReal})})'>
+                                    <button class="btn btn-personalizar mt-3 w-100" onclick='abrirModalPersonalizacion(${prodSerializado})'>
                                         Personalizar y Agregar 🛒
                                     </button>
                                 </div>
@@ -191,6 +236,15 @@
         async function abrirModalPersonalizacion(producto) {
             productoSeleccionadoTemporal = producto;
             document.getElementById('tituloModalProducto').innerText = `Personalizar: ${producto.nombre_producto}`;
+
+            const imgModal = document.getElementById('imagenModalProducto');
+            const srcImg = producto.imagen_resuelta || obtenerUrlImagen(producto);
+            imgModal.src = srcImg;
+            imgModal.alt = producto.nombre_producto;
+            imgModal.onerror = () => {
+                imgModal.onerror = null;
+                imgModal.src = IMAGEN_FALLBACK;
+            };
             
             const modal = new bootstrap.Modal(document.getElementById('modalPersonalizar'));
             modal.show();
@@ -201,15 +255,15 @@
                 
                 const contenedorToppings = document.getElementById('listaToppingsModal');
                 if (toppings.length === 0) {
-                    contenedorToppings.innerHTML = `<p class="text-muted small">No hay toppings disponibles.</p>`;
+                    contenedorToppings.innerHTML = `<p class="texto-secundario small">No hay toppings disponibles.</p>`;
                     return;
                 }
 
                 contenedorToppings.innerHTML = toppings.map(t => `
-                    <div class="form-check mb-2">
+                    <div class="form-check topping-item mb-2">
                         <input class="form-check-input topping-check" type="checkbox" value="${t.nombre_insumo}" data-id="${t.id_insumo}" id="topping_${t.id_insumo}">
-                        <label class="form-check-label" for="topping_${t.id_insumo}">
-                            ${t.nombre_insumo} <small class="text-muted">(Stock: ${t.stock_actual})</small>
+                        <label class="form-check-label w-100" for="topping_${t.id_insumo}">
+                            ${t.nombre_insumo} <small class="texto-acento">(Stock: ${t.stock_actual})</small>
                         </label>
                     </div>
                 `).join('');
@@ -267,7 +321,6 @@
             renderizarCarrito();
         }
 
-        // Renderizado Dinámico del Carrito o del Checkout según pasoActual
         function renderizarCarrito() {
             const contador = document.getElementById('contadorCarrito');
             const totalItems = carrito.reduce((acc, item) => acc + item.cantidad, 0);
@@ -287,7 +340,7 @@
             const footer = document.getElementById('footerOffcanvas');
 
             if (carrito.length === 0) {
-                lista.innerHTML = `<p class="text-muted text-center mt-4">El carrito está vacío.</p>`;
+                lista.innerHTML = `<p class="text-center mt-4 texto-secundario">El carrito está vacío.</p>`;
                 footer.innerHTML = '';
                 return;
             }
@@ -299,15 +352,15 @@
 
                 let htmlOpciones = '';
                 if (item.opciones && item.opciones.length > 0) {
-                    htmlOpciones = `<div class="small text-primary">Toppings: ${item.opciones.map(o => o.nombre_opcion).join(', ')}</div>`;
+                    htmlOpciones = `<div class="small fw-semibold texto-acento">Toppings: ${item.opciones.map(o => o.nombre_opcion).join(', ')}</div>`;
                 }
 
                 return `
-                    <div class="mb-3 border-bottom pb-2">
+                    <div class="mb-3 border-bottom pb-2 divisor-suave">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <h6 class="mb-0 fw-bold">${item.nombre_producto}</h6>
-                                <small class="text-muted">$${parseFloat(item.precio).toFixed(2)} x ${item.cantidad}</small>
+                                <small class="texto-secundario">$${parseFloat(item.precio).toFixed(2)} x ${item.cantidad}</small>
                                 ${htmlOpciones}
                             </div>
                             <div class="btn-group btn-group-sm">
@@ -325,7 +378,7 @@
             if (tieneDescuentoFrecuencia) {
                 descuento = subtotalGeneral * 0.15;
                 htmlDescuento = `
-                    <div class="d-flex justify-content-between mb-2 text-success small">
+                    <div class="d-flex justify-content-between mb-2 small fw-semibold texto-secundario">
                         <span>Descuento Frecuente (15% OFF):</span>
                         <span>-$${descuento.toFixed(2)}</span>
                     </div>
@@ -335,13 +388,13 @@
             const totalFinal = subtotalGeneral - descuento;
 
             footer.innerHTML = `
-                <hr>
+                <hr class="divisor-suave">
                 ${htmlDescuento}
                 <div class="d-flex justify-content-between mb-3">
                     <strong class="fs-5">Total:</strong>
-                    <span class="fs-5 fw-bold text-success">$${totalFinal.toFixed(2)}</span>
+                    <span class="fs-5 fw-bold precio-producto">$${totalFinal.toFixed(2)}</span>
                 </div>
-                <button class="btn btn-success w-100 py-2 fw-bold" onclick="irAlCheckout()">Continuar al Pago ➡️</button>
+                <button class="btn btn-accion-primaria w-100 py-2 fw-bold" onclick="irAlCheckout()">Continuar al Pago ➡️</button>
             `;
         }
 
@@ -370,11 +423,11 @@
             contenedor.innerHTML = `
                 <div class="py-2">
                     <h6 class="fw-bold mb-3">Resumen de tu Pedido</h6>
-                    <div class="bg-light p-3 rounded mb-4 small">
+                    <div class="p-3 rounded mb-4 small resumen-pago-box">
                         <div class="d-flex justify-content-between"><span>Subtotal:</span> <span>$${subtotalGeneral.toFixed(2)}</span></div>
-                        ${tieneDescuentoFrecuencia ? `<div class="d-flex justify-content-between text-success"><span>Descuento (15%):</span> <span>-$${descuento.toFixed(2)}</span></div>` : ''}
-                        <hr class="my-2">
-                        <div class="d-flex justify-content-between fw-bold fs-6"><span>Total Final:</span> <span class="text-success">$${totalFinal.toFixed(2)}</span></div>
+                        ${tieneDescuentoFrecuencia ? `<div class="d-flex justify-content-between fw-semibold texto-acento"><span>Descuento (15%):</span> <span>-$${descuento.toFixed(2)}</span></div>` : ''}
+                        <hr class="my-2 divisor-suave">
+                        <div class="d-flex justify-content-between fw-bold fs-6"><span>Total Final:</span> <span class="precio-producto">$${totalFinal.toFixed(2)}</span></div>
                     </div>
 
                     <h6 class="fw-bold mb-3">Selecciona el Medio de Pago</h6>
@@ -393,18 +446,17 @@
                         </div>
                     </div>
 
-                    <!-- Sección Comprobante (Dinámica) -->
                     <div id="seccionComprobante" class="mb-3">
                         <label class="form-label fw-bold small">Adjuntar Comprobante de Pago:</label>
                         <input class="form-control form-control-sm" type="file" id="inputComprobante" accept="image/*,.pdf">
-                        <small class="text-muted" style="font-size: 0.75rem;">Sube captura de pantalla o PDF de la transferencia.</small>
+                        <small class="texto-secundario" style="font-size: 0.75rem;">Sube captura de pantalla o PDF de la transferencia.</small>
                     </div>
                 </div>
             `;
 
             footer.innerHTML = `
-                <hr>
-                <button class="btn btn-primary w-100 py-2 fw-bold mb-2" onclick="procesarPedidoConPago()">Confirmar y Enviar Pedido 🚀</button>
+                <hr class="divisor-suave">
+                <button class="btn btn-accion-primaria w-100 py-2 fw-bold mb-2" onclick="procesarPedidoConPago()">Confirmar y Enviar Pedido 🚀</button>
                 <button class="btn btn-outline-secondary w-100 btn-sm" onclick="volverAlCarrito()">⬅️ Volver al Carrito</button>
             `;
         }
@@ -419,10 +471,7 @@
             }
         }
 
-        // 5. Procesar Pedido y enviarlo al Backend con Método y Comprobante
-// 5. Procesar Pedido y enviarlo al Backend con FormData (Multer)
         async function procesarPedidoConPago() {
-            // Asegurarnos de recuperar los datos actualizados del cliente desde localStorage
             const usuarioActual = JSON.parse(localStorage.getItem('usuarioLogueado'));
 
             if (!usuarioActual || !usuarioActual.id_cliente) {
@@ -438,7 +487,6 @@
             const montoDescuento = tieneDescuentoFrecuencia ? montoSubtotal * 0.15 : 0;
             const montoFinal = montoSubtotal - montoDescuento;
 
-            // 🌟 Creamos el objeto FormData para enviar archivos binarios y textos de forma conjunta
             const formData = new FormData();
             formData.append('id_cliente', usuarioActual.id_cliente);
             formData.append('monto_subtotal', montoSubtotal);
@@ -447,22 +495,18 @@
             formData.append('canal_notificacion', 'WhatsApp');
             formData.append('metodo_pago', metodoPago);
 
-            // Adjuntar el archivo físico si el método de pago lo requiere y fue seleccionado
             if (metodoPago !== 'Efectivo al Retirar' && inputComp && inputComp.files.length > 0) {
-                formData.append('comprobante_pago', inputComp.files[0]); // 👈 El archivo real para Multer
+                formData.append('comprobante_pago', inputComp.files[0]);
             }
 
-            // Como los ítems y opciones son objetos/arrays, los enviamos serializados como texto JSON
             formData.append('items', JSON.stringify(carrito.map(i => ({
                 id_producto: i.id_producto,
                 cantidad: i.cantidad,
-                precio_unitario: i.precio, // 👈 Lo enviamos mapeado exactamente a lo que espera la base de datos
+                precio_unitario: i.precio,
                 opciones: i.opciones || []
             }))));
 
             try {
-                // ⚠️ IMPORTANTE: Al usar FormData, NO incluyas la cabecera 'Content-Type: application/json'. 
-                // El navegador asigna automáticamente el multipart/form-data correcto.
                 const res = await fetch(`${API}/pedidos`, {
                     method: 'POST',
                     body: formData
@@ -492,7 +536,6 @@
             }
         }
 
-        // Función para verificar si hay un sorteo activo y mostrarlo
         async function verificarSorteoCliente() {
             try {
                 const res = await fetch(`${API}/sorteos`);
@@ -500,13 +543,11 @@
 
                 const contenedorSorteo = document.getElementById('seccionSorteoCliente');
 
-                // Validar si el sorteo existe y su propiedad activo es true
                 if (sorteo && sorteo.activo) {
                     document.getElementById('clienteSorteoTitulo').innerText = sorteo.titulo;
                     document.getElementById('clienteSorteoDesc').innerText = sorteo.descripcion || '¡Participa siguiendo las instrucciones en nuestras redes!';
                     document.getElementById('clienteSorteoEnlace').href = sorteo.enlace_instagram;
 
-                    // Mostrar el banner con una transición limpia
                     if (contenedorSorteo) contenedorSorteo.style.display = 'block';
                 } else {
                     if (contenedorSorteo) contenedorSorteo.style.display = 'none';
@@ -516,7 +557,6 @@
             }
         }
         
-        // Inicializar al cargar
         verificarDescuentoCliente();
         cargarCatalogoCliente();
         renderizarCarrito();

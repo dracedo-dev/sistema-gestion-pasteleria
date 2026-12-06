@@ -1,0 +1,198 @@
+:root {
+    --durazno-suave: #FFBB94;
+    --coral-pastel: #FB9590;
+    --frambuesa: #DC586D;
+    --baya-intensa: #A33757;
+    --ciruela-vino: #852E4E;
+    --ciruela-oscuro: #4C1D3D;
+}
+
+body {
+    background: linear-gradient(155deg, var(--durazno-suave) 0%, #ffd5be 48%, var(--coral-pastel) 100%);
+    color: var(--ciruela-oscuro);
+    min-height: 100vh;
+}
+
+/* Navbar superior */
+.navbar-pasteleria {
+    background: linear-gradient(90deg, var(--ciruela-oscuro) 0%, var(--ciruela-vino) 100%);
+    border-bottom: 2px solid var(--frambuesa);
+}
+
+.navbar-pasteleria .navbar-brand,
+.navbar-pasteleria span {
+    color: var(--durazno-suave) !important;
+}
+
+/* Fila superior del menú con título a la izquierda y carrito arriba a la derecha */
+.barra-superior-menu {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.btn-carrito-top {
+    background: linear-gradient(135deg, var(--ciruela-oscuro) 0%, var(--baya-intensa) 100%);
+    color: var(--durazno-suave);
+    border: 2px solid var(--durazno-suave);
+    font-weight: 700;
+    padding: 0.55rem 1.2rem;
+    border-radius: 999px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+
+.btn-carrito-top:hover,
+.btn-carrito-top:focus {
+    color: #ffffff;
+    background: linear-gradient(135deg, var(--baya-intensa) 0%, var(--frambuesa) 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(76, 29, 61, 0.28);
+}
+
+.badge-carrito-top {
+    background-color: var(--frambuesa) !important;
+    color: #ffffff !important;
+    border: 1px solid var(--durazno-suave);
+}
+
+/* Banner de sorteo activo */
+.banner-sorteo {
+    background: linear-gradient(135deg, var(--ciruela-oscuro) 0%, var(--baya-intensa) 58%, var(--frambuesa) 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid var(--durazno-suave) !important;
+    border-radius: 20px !important;
+}
+
+.badge-sorteo {
+    background-color: var(--durazno-suave) !important;
+    color: var(--ciruela-oscuro) !important;
+}
+
+.btn-sorteo {
+    background-color: var(--durazno-suave);
+    color: var(--ciruela-oscuro);
+    border: none;
+    font-weight: 700;
+}
+
+.btn-sorteo:hover {
+    background-color: #ffffff;
+    color: var(--ciruela-oscuro);
+}
+
+/* Títulos y textos */
+.titulo-menu {
+    color: var(--ciruela-oscuro);
+}
+
+.subtitulo-menu,
+.texto-secundario {
+    color: var(--ciruela-vino);
+}
+
+.texto-acento {
+    color: var(--baya-intensa);
+}
+
+/* Tarjetas de productos */
+.card-producto {
+    background-color: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(163, 55, 87, 0.25);
+    border-radius: 18px;
+    overflow: hidden;
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.card-producto:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 26px rgba(76, 29, 61, 0.2) !important;
+}
+
+.img-producto-card {
+    width: 100%;
+    height: 205px;
+    object-fit: cover;
+    background-color: var(--durazno-suave);
+    border-bottom: 2px solid var(--coral-pastel);
+}
+
+.precio-producto {
+    color: var(--baya-intensa);
+}
+
+.btn-personalizar {
+    background: linear-gradient(90deg, var(--baya-intensa) 0%, var(--frambuesa) 100%);
+    border: none;
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 0.55rem 1rem;
+}
+
+.btn-personalizar:hover {
+    background: linear-gradient(90deg, var(--ciruela-oscuro) 0%, var(--ciruela-vino) 100%);
+    color: #ffffff;
+}
+
+/* Modal de toppings y offcanvas del carrito */
+.modal-header-pasteleria,
+.offcanvas-header-pasteleria {
+    background: linear-gradient(90deg, var(--ciruela-oscuro) 0%, var(--baya-intensa) 100%);
+    color: #ffffff;
+}
+
+.modal-content,
+.offcanvas {
+    background-color: #fff6f0;
+    color: var(--ciruela-oscuro);
+}
+
+.img-producto-modal {
+    width: 100%;
+    max-height: 230px;
+    object-fit: cover;
+    border-radius: 14px;
+    border: 2px solid var(--coral-pastel);
+    background-color: var(--durazno-suave);
+}
+
+.topping-item {
+    background-color: #ffffff;
+    border: 1px solid rgba(163, 55, 87, 0.25);
+    border-radius: 10px;
+    padding: 0.55rem 0.85rem;
+}
+
+.topping-item .form-check-input:checked {
+    background-color: var(--baya-intensa);
+    border-color: var(--baya-intensa);
+}
+
+.resumen-pago-box {
+    background-color: #ffffff;
+    border: 1px solid rgba(163, 55, 87, 0.25);
+}
+
+.alerta-frecuencia {
+    background-color: #ffffff;
+    border-left: 5px solid var(--frambuesa);
+    border-color: var(--frambuesa);
+    color: var(--ciruela-oscuro);
+}
+
+.divisor-suave {
+    border-color: rgba(163, 55, 87, 0.22) !important;
+}
+
+.btn-accion-primaria {
+    background: linear-gradient(90deg, var(--baya-intensa) 0%, var(--frambuesa) 100%);
+    border: none;
+    color: #ffffff;
+}
+
+.btn-accion-primaria:hover {
+    background: linear-gradient(90deg, var(--ciruela-oscuro) 0%, var(--ciruela-vino) 100%);
+    color: #ffffff;
+}
