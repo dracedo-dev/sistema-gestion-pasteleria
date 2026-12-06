@@ -165,4 +165,41 @@
             document.body.appendChild(backdrop);
         });
     };
+
+        window.solicitarMotivo = function (
+        mensaje,
+        valorInicial = '',
+        titulo = 'Ingresar motivo'
+    ) {
+        return new Promise((resolve) => {
+            const backdrop = document.createElement('div');
+            backdrop.className = 'rose-confirm-backdrop';
+            backdrop.innerHTML = `
+                <div class="rose-confirm-card">
+                    <h5 style="font-weight: 700; margin-bottom: 8px;">${titulo}</h5>
+                    <p style="margin-bottom: 10px; font-size: 0.92rem;">${mensaje}</p>
+                    <textarea id="roseInputMotivo" rows="3" style="width: 100%; border-radius: 10px; border: 1px solid rgba(163, 55, 87, 0.35); padding: 8px 10px; color: #4C1D3D; font-size: 0.92rem;">${valorInicial}</textarea>
+                    <div class="rose-confirm-actions">
+                        <button type="button" class="rose-btn-cancelar" id="roseBtnCancelarMotivo">Cancelar</button>
+                        <button type="button" class="rose-btn-aceptar" id="roseBtnAceptarMotivo">Enviar</button>
+                    </div>
+                </div>
+            `;
+
+            const limpiar = (resultado) => {
+                backdrop.remove();
+                resolve(resultado);
+            };
+
+            const textarea = backdrop.querySelector('#roseInputMotivo');
+            backdrop.querySelector('#roseBtnCancelarMotivo').addEventListener('click', () => limpiar(null));
+            backdrop.querySelector('#roseBtnAceptarMotivo').addEventListener('click', () => limpiar(textarea.value));
+            backdrop.addEventListener('click', (e) => {
+                if (e.target === backdrop) limpiar(null);
+            });
+
+            document.body.appendChild(backdrop);
+            textarea.focus();
+        });
+    };
 })();

@@ -83,6 +83,7 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../notificaciones.js"></script>
     <script>
         const API = '/api/pedidos';
         let pedidosGlobal = [];
@@ -209,29 +210,40 @@
                     body: JSON.stringify({ estado_pedido: estado })
                 });
                 if (res.ok) {
-                    alert('¡Estado del pedido actualizado con éxito!');
+                    mostrarNotificacion('¡Estado del pedido actualizado con éxito!', 'exito');
                     cargarPedidos();
                 } else {
-                    alert('Error al actualizar el estado.');
+                    const data = await res.json().catch(() => ({}));
+                    mostrarNotificacion(data.error || 'Error al actualizar el estado.', 'error');
                 }
             } catch (err) {
                 console.error(err);
+                mostrarNotificacion('Error de conexión al actualizar el estado.', 'error');
             }
         }
 
         async function eliminarPedido(id) {
-            if (!confirm('¿Estás seguro de eliminar este pedido?')) return;
+            const confirmado = await confirmarAccion(
+                '¿Estás seguro de eliminar este pedido?',
+                'Eliminar pedido'
+            );
+            if (!confirmado) return;
+
             try {
                 const res = await fetch(`${API}/${id}`, { method: 'DELETE' });
                 if (res.ok) {
+                    mostrarNotificacion('Pedido eliminado correctamente.', 'exito');
                     cargarPedidos();
                 } else {
-                    alert('No se pudo eliminar el pedido.');
+                    const data = await res.json().catch(() => ({}));
+                    mostrarNotificacion(data.error || 'No se pudo eliminar el pedido.', 'error');
                 }
             } catch (err) {
                 console.error(err);
+                mostrarNotificacion('Error de conexión al eliminar el pedido.', 'error');
             }
         }
+
 
         function renderizarPaginacion(totalItems) {
             const totalPaginas = Math.ceil(totalItems / porPagina);
@@ -380,7 +392,7 @@
 
             } catch (error) {
                 console.error("Error al cargar detalle:", error);
-                alert('Error al cargar el detalle del pedido.');
+                mostrarNotificacion('Error al cargar el detalle del pedido.', 'error');
             }
         }
 
@@ -393,21 +405,31 @@
                 });
                 const data = await res.json();
                 if (!res.ok) {
-                    alert(data.error || 'Error al actualizar el pago');
+                    mostrarNotificacion(data.error || 'Error al actualizar el pago', 'error');
                     return;
                 }
-                alert(confirmado ? '¡Pago confirmado con éxito! Se notificó al cliente por correo.' : 'Se ha notificado el error al cliente por correo. Recuerde comunicarse por WhatsApp.');
-                location.reload(); 
+                mostrarNotificacion(
+                    confirmado
+                        ? '¡Pago confirmado con éxito! Se notificó al cliente por correo.'
+                        : 'Se ha notificado el error al cliente por correo. Recuerde comunicarse por WhatsApp.',
+                    confirmado ? 'exito' : 'info',
+                    4500
+                );
+                setTimeout(() => location.reload(), 900);
             } catch (err) {
                 console.error('Error:', err);
-                alert('Error de conexión con el servidor.');
+                mostrarNotificacion('Error de conexión con el servidor.', 'error');
             }
         }
 
-        function pedirMotivoError(idPedido) {
-            const motivo = prompt('Ingrese el motivo del error en el pago o pedido (se le enviará por correo al cliente):', 'El comprobante no es legible o el monto no coincide.');
+        async function pedirMotivoError(idPedido) {
+            const motivo = await solicitarMotivo(
+                'Ingrese el motivo del error en el pago o pedido (se le enviará por correo al cliente):',
+                'El comprobante no es legible o el monto no coincide.',
+                'Informar error en el pago'
+            );
             if (motivo !== null) {
-                cambiarEstadoPago(idPedido, false, motivo);
+                await cambiarEstadoPago(idPedido, false, motivo);
             }
         }
 
