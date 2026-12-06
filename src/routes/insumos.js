@@ -1,6 +1,12 @@
 const express = require('express');
 const router = express.Router();
-const { getInsumos, createInsumo, updateInsumo, deleteInsumo, obtenerToppings } = require('../controllers/insumos');
+const {
+  getInsumos,
+  createInsumo,
+  updateInsumo,
+  deleteInsumo,
+  obtenerToppings
+} = require('../controllers/insumos');
 
 router.get('/', getInsumos);
 router.get('/toppings', obtenerToppings);

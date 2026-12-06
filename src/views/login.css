@@ -1,0 +1,55 @@
+:root {
+    --durazno-suave: #FFBB94;
+    --coral-pastel: #FB9590;
+    --frambuesa: #DC586D;
+    --baya-intensa: #A33757;
+    --ciruela-vino: #852E4E;
+    --ciruela-oscuro: #4C1D3D;
+}
+
+body.login-pasteleria {
+    background: linear-gradient(155deg, var(--durazno-suave) 0%, #ffd5be 48%, var(--coral-pastel) 100%);
+    color: var(--ciruela-oscuro);
+    min-height: 100vh;
+}
+
+.card-login-pasteleria {
+    max-width: 440px;
+    background-color: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(163, 55, 87, 0.25);
+    border-radius: 20px;
+    color: var(--ciruela-oscuro);
+}
+
+.titulo-login {
+    color: var(--ciruela-oscuro);
+    font-weight: 700;
+}
+
+.form-control:focus {
+    border-color: var(--baya-intensa);
+    box-shadow: 0 0 0 0.2rem rgba(163, 55, 87, 0.2);
+}
+
+.btn-acceso-pasteleria {
+    background: linear-gradient(90deg, var(--baya-intensa) 0%, var(--frambuesa) 100%);
+    border: none;
+    color: #ffffff;
+    font-weight: 600;
+    padding: 0.55rem 1rem;
+    border-radius: 10px;
+}
+
+.btn-acceso-pasteleria:hover {
+    background: linear-gradient(90deg, var(--ciruela-oscuro) 0%, var(--ciruela-vino) 100%);
+    color: #ffffff;
+}
+
+.link-alternar-vista {
+    color: var(--ciruela-vino);
+    font-weight: 600;
+}
+
+.link-alternar-vista:hover {
+    color: var(--baya-intensa);
+}
