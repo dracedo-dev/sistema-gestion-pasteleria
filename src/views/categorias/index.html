@@ -6,6 +6,7 @@
     <title>Gestión de Categorías - Admin Pastelería</title>
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="categorias.css">
     <script>
         const usuarioGuardado = JSON.parse(localStorage.getItem('usuarioLogueado'));
         // Permitimos el ingreso a cualquier rol que no sea cliente
@@ -14,17 +15,17 @@
         }
     </script>
 </head>
-<body class="bg-light">
+<body>
 
     <!-- Header Compartido -->
     <div id="header-container"></div>
 
-    <div class="container mt-4">
-        <h2 class="mb-4">Gestión de Categorías</h2>
+    <div class="container mt-4 pb-4">
+        <h2 class="mb-4 fw-bold titulo-seccion">Gestión de Categorías</h2>
 
         <!-- SECCIÓN CATEGORÍAS -->
-        <div class="card shadow p-4 mb-4 bg-white rounded">
-            <div class="row mb-3">
+        <div class="card card-admin-pasteleria shadow p-4 mb-4">
+            <div class="row mb-3 g-2">
                 <div class="col-md-5">
                     <input type="text" id="searchCategoria" class="form-control" placeholder="Buscar categoría...">
                 </div>
@@ -36,20 +37,22 @@
                     </select>
                 </div>
                 <div class="col-md-4 text-end">
-                    <button class="btn btn-success w-100" onclick="abrirModalCategoria()">+ Nueva Categoría</button>
+                    <button class="btn btn-nuevo-pasteleria w-100" onclick="abrirModalCategoria()">+ Nueva Categoría</button>
                 </div>
             </div>
-            <table class="table table-hover align-middle">
-                <thead class="table-dark">
-                    <tr>
-                        <th>ID</th>
-                        <th>Nombre</th>
-                        <th>Estado</th>
-                        <th class="text-center">Acciones</th>
-                    </tr>
-                </thead>
-                <tbody id="tablaCategorias"></tbody>
-            </table>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle tabla-pasteleria mb-0">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Estado</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaCategorias"></tbody>
+                </table>
+            </div>
             <nav class="mt-3">
                 <ul class="pagination justify-content-center" id="paginationCategorias"></ul>
             </nav>
@@ -59,22 +62,22 @@
     <!-- MODAL CREAR / EDITAR CATEGORÍA -->
     <div class="modal fade" id="modalCategoria" tabindex="-1">
         <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header bg-success text-white">
-                    <h5 class="modal-title" id="tituloModalCategoria">Registrar Nueva Categoría</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="modal-header modal-header-crear">
+                    <h5 class="modal-title fw-bold" id="tituloModalCategoria">Registrar Nueva Categoría</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <form id="formCategoria">
                     <div class="modal-body">
                         <input type="hidden" id="categoriaId">
                         <div class="mb-3">
-                            <label class="form-label">Nombre de la Categoría *</label>
+                            <label class="form-label fw-semibold">Nombre de la Categoría *</label>
                             <input type="text" id="catNombre" class="form-control" required>
                         </div>
                     </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-success">Guardar</button>
+                    <div class="modal-footer border-0">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-guardar-pasteleria px-4">Guardar</button>
                     </div>
                 </form>
             </div>
@@ -84,25 +87,27 @@
     <!-- MODAL DETALLE PRODUCTOS DE CATEGORÍA -->
     <div class="modal fade" id="modalDetalleCategoria" tabindex="-1">
         <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header bg-info text-white">
-                    <h5 class="modal-title" id="tituloDetalleCategoria">Productos en la Categoría</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="modal-header modal-header-detalle">
+                    <h5 class="modal-title fw-bold" id="tituloDetalleCategoria">Productos en la Categoría</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <table class="table table-striped align-middle">
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Producto</th>
-                                <th>Precio Base</th>
-                                <th>Descripción</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tablaDetalleProductos"></tbody>
-                    </table>
+                    <div class="table-responsive">
+                        <table class="table table-striped align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Producto</th>
+                                    <th>Precio Base</th>
+                                    <th>Descripción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaDetalleProductos"></tbody>
+                        </table>
+                    </div>
                 </div>
-                <div class="modal-footer">
+                <div class="modal-footer border-0">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
                 </div>
             </div>
@@ -114,23 +119,20 @@
     <script>
         const API = 'http://localhost:3000/api';
 
-        // Función auxiliar para obtener los headers con autenticación (ajusta según cómo guardes tu token/sesión)
         function obtenerHeaders() {
-            const token = localStorage.getItem('token'); // O la clave con la que guardes tu token o sesión
+            const token = localStorage.getItem('token');
             return {
                 'Content-Type': 'application/json',
                 ...(token ? { 'Authorization': `Bearer ${token}` } : {})
             };
         }
 
-        // Función global de cierre de sesión para el panel admin
         function cerrarSesionAdmin() {
             localStorage.removeItem('usuarioLogueado');
             localStorage.removeItem('token');
-            window.location.href = '../login.html'; // O '/login.html' según la profundidad de la carpeta
+            window.location.href = '../login.html';
         }
 
-        // Carga automática del Header común y aplicación inmediata de roles
         fetch('../partials/header.html')
             .then(res => res.text())
             .then(data => {
@@ -138,7 +140,6 @@
                 if (headerContainer) {
                     headerContainer.innerHTML = data;
 
-                    // 🌟 FILTRAR EL MENÚ SEGÚN EL ROL DEL USUARIO
                     try {
                         const usuarioStr = localStorage.getItem('usuarioLogueado');
                         if (usuarioStr) {
@@ -220,11 +221,10 @@
                 const q = searchEl ? searchEl.value : '';
                 const estado = filterEl ? filterEl.value : '';
                 
-                const res = await fetch(`${API}/categorias?q=${q}&estado=${estado}`, {
+                const res = await fetch(`${API}/categorias?q=${encodeURIComponent(q)}&estado=${encodeURIComponent(estado)}`, {
                     headers: obtenerHeaders(),
-                    credentials: 'include' // Por si usas cookies de sesión
+                    credentials: 'include'
                 });
-                // Si el backend rechaza el token o la sesión no es válida (401 o 403)
                 if (res.status === 401 || res.status === 403) {
                     localStorage.clear();
                     window.location.replace('/login.html');
@@ -244,13 +244,11 @@
             const tbody = document.getElementById('tablaCategorias');
             if (!tbody) return;
 
-            // 🌟 Identificamos el rol del usuario actual
             const usuarioActual = JSON.parse(localStorage.getItem('usuarioLogueado')) || {};
             const rolUser = (usuarioActual.nombre_rol || '').toLowerCase().trim();
             const esMarketing = rolUser === 'marketing';
             const esStock = rolUser === 'control de stock';
 
-            // Ocultar botón de nueva categoría solo si es marketing (Stock SÍ puede crear)
             const btnNuevaCat = document.querySelector('button[onclick="abrirModalCategoria()"]');
             if (btnNuevaCat) {
                 btnNuevaCat.style.display = esMarketing ? 'none' : 'block';
@@ -263,24 +261,27 @@
                 return;
             }
 
-            tbody.innerHTML = datosPagina.map(c => `
-                <tr>
-                    <td>${c.id_categoria}</td>
-                    <td class="fw-bold">${c.nombre_categoria}</td>
-                    <td>
-                        <button class="btn btn-sm ${c.activo !== false ? 'btn-success' : 'btn-secondary'}" ${esMarketing ? 'disabled' : ''} onclick="toggleEstadoCategoria(${c.id_categoria}, ${c.activo !== false})">
-                            ${c.activo !== false ? 'Activo' : 'Inactivo'}
-                        </button>
-                    </td>
-                    <td class="text-center">
-                        <button class="btn btn-sm btn-info text-white me-1" title="Ver Productos" onclick="verDetalleCategoria(${c.id_categoria}, '${c.nombre_categoria}')">👁️</button>
-                        ${!esMarketing ? `
-                            <button class="btn btn-sm btn-primary me-1" title="Editar" onclick="prepararEditarCategoria(${c.id_categoria}, '${c.nombre_categoria}')">✏️</button>
-                            ${!esStock ? `<button class="btn btn-sm btn-danger" title="Eliminar" onclick="eliminarCategoria(${c.id_categoria})">🗑️</button>` : ''}
-                        ` : '<span class="text-muted small">Solo lectura</span>'}
-                    </td>
-                </tr>
-            `).join('');
+            tbody.innerHTML = datosPagina.map(c => {
+                const estaActiva = c.activo !== false;
+                return `
+                    <tr>
+                        <td>${c.id_categoria}</td>
+                        <td class="fw-bold">${c.nombre_categoria}</td>
+                        <td>
+                            <button class="btn btn-sm ${estaActiva ? 'btn-estado-activo' : 'btn-estado-inactivo'}" ${esMarketing ? 'disabled' : ''} onclick="toggleEstadoCategoria(${c.id_categoria}, ${estaActiva})">
+                                ${estaActiva ? 'Activo' : 'Inactivo'}
+                            </button>
+                        </td>
+                        <td class="text-center">
+                            <button class="btn btn-sm btn-info text-white me-1" title="Ver Productos" onclick="verDetalleCategoria(${c.id_categoria}, '${encodeURIComponent(c.nombre_categoria)}')">👁️</button>
+                            ${!esMarketing ? `
+                                <button class="btn btn-sm btn-primary me-1" title="Editar" onclick="prepararEditarCategoria(${c.id_categoria}, '${encodeURIComponent(c.nombre_categoria)}')\">✏️</button>
+                                ${!esStock ? `<button class="btn btn-sm btn-danger" title="Eliminar" onclick="eliminarCategoria(${c.id_categoria})">🗑️</button>` : ''}
+                            ` : '<span class="text-muted small">Solo lectura</span>'}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
 
             renderizarPaginacionCategorias();
         };
@@ -319,14 +320,15 @@
 
         const cambiarPaginaCat = (p) => { paginaActualCat = p; renderizarTablaCategorias(); };
 
-        function prepararEditarCategoria(id, nombre) {
+        function prepararEditarCategoria(id, nombreCodificado) {
             document.getElementById('categoriaId').value = id;
-            document.getElementById('catNombre').value = nombre;
+            document.getElementById('catNombre').value = decodeURIComponent(nombreCodificado);
             document.getElementById('tituloModalCategoria').innerText = 'Editar Categoría';
             abrirModal('modalCategoria');
         }
 
-        async function verDetalleCategoria(id, nombre) {
+        async function verDetalleCategoria(id, nombreCodificado) {
+            const nombre = decodeURIComponent(nombreCodificado);
             try {
                 const tituloEl = document.getElementById('tituloDetalleCategoria');
                 if (tituloEl) tituloEl.innerText = `Productos en la Categoría: ${nombre}`;
