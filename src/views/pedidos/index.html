@@ -25,10 +25,88 @@
             <h2 class="fw-bold titulo-seccion mb-0"><i class="fas fa-clipboard-list me-2"></i> Gestión de Pedidos</h2>
         </div>
 
-        <!-- Buscador -->
+        <!-- Buscador y Botón Filtros Colapsables -->
         <div class="card card-admin-pasteleria shadow-sm mb-4">
-            <div class="card-body">
-                <input type="text" id="buscadorPedidos" class="form-control" placeholder="Buscar por código de pedido, cliente o email...">
+            <div class="card-body py-3">
+                <div class="row g-2 align-items-center">
+                    <div class="col">
+                        <input type="text" id="buscadorPedidos" class="form-control" placeholder="Buscar por código de pedido, cliente o email...">
+                    </div>
+                    <div class="col-auto">
+                        <button class="btn btn-outline-secondary d-flex align-items-center gap-2" type="button" data-bs-toggle="collapse" data-bs-target="#panelFiltrosPedidos" aria-expanded="false" aria-controls="panelFiltrosPedidos" id="btnToggleFiltros">
+                            <i class="fas fa-sliders-h"></i>
+                            <span>Filtros</span>
+                            <span class="badge rounded-pill d-none" id="badgeFiltrosActivos" style="background-color: var(--baya-intensa, #A33757); color: #fff;">0</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="collapse mt-3" id="panelFiltrosPedidos">
+                    <div class="border-top pt-3">
+                        <div class="row g-3">
+                            <!-- Estado del pedido -->
+                            <div class="col-md-6 col-lg-4">
+                                <label class="form-label fw-semibold small mb-1">Estado del pedido</label>
+                                <select id="filtroEstadoPedido" class="form-select">
+                                    <option value="">Todos los estados</option>
+                                    <option value="Pendiente">Pendiente</option>
+                                    <option value="En preparación">En preparación</option>
+                                    <option value="Listo para retirar">Listo para retirar</option>
+                                    <option value="Entregado">Entregado</option>
+                                    <option value="Cancelado">Cancelado</option>
+                                </select>
+                            </div>
+
+                            <!-- Estado de pago -->
+                            <div class="col-md-6 col-lg-4">
+                                <label class="form-label fw-semibold small mb-1">Pago / Acción</label>
+                                <select id="filtroPagoPedido" class="form-select">
+                                    <option value="">Todos</option>
+                                    <option value="confirmados">Confirmados</option>
+                                    <option value="pendientes">Pendientes</option>
+                                    <option value="cancelados">Cancelados / Rechazados</option>
+                                </select>
+                            </div>
+
+                            <!-- Canal -->
+                            <div class="col-md-6 col-lg-4">
+                                <label class="form-label fw-semibold small mb-1">Canal</label>
+                                <select id="filtroCanalPedido" class="form-select">
+                                    <option value="">Todos los canales</option>
+                                    <option value="whatsapp">WhatsApp</option>
+                                    <option value="email">Email / Mail</option>
+                                </select>
+                            </div>
+
+                            <!-- Rango de fechas -->
+                            <div class="col-md-6 col-lg-4">
+                                <label class="form-label fw-semibold small mb-1">Fecha desde</label>
+                                <input type="date" id="filtroFechaDesde" class="form-control">
+                            </div>
+                            <div class="col-md-6 col-lg-4">
+                                <label class="form-label fw-semibold small mb-1">Fecha hasta</label>
+                                <input type="date" id="filtroFechaHasta" class="form-control">
+                            </div>
+
+                            <!-- Rango de total -->
+                            <div class="col-md-12 col-lg-4">
+                                <label class="form-label fw-semibold small mb-1">Total ($)</label>
+                                <div class="input-group">
+                                    <input type="number" step="0.01" min="0" id="filtroTotalMin" class="form-control" placeholder="Mín">
+                                    <input type="number" step="0.01" min="0" id="filtroTotalMax" class="form-control" placeholder="Máx">
+                                </div>
+                            </div>
+
+                            <!-- Contador y Limpiar -->
+                            <div class="col-12 d-flex justify-content-between align-items-center flex-wrap gap-2 pt-1">
+                                <small id="contadorPedidosFiltrados" class="text-muted">Mostrando pedidos...</small>
+                                <button type="button" id="btnLimpiarFiltrosPedidos" class="btn btn-outline-secondary btn-sm">
+                                    <i class="fas fa-eraser me-1"></i> Limpiar filtros
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -87,6 +165,7 @@
     <script>
         const API = '/api/pedidos';
         let pedidosGlobal = [];
+        let pedidosFiltradosGlobal = [];
         let paginaActual = 1;
         const porPagina = 8;
 
@@ -130,19 +209,134 @@
                 }
             });
 
+        function clasificarPagoPedido(pedido) {
+            if (pedido.pago_confirmado === true || pedido.pago_confirmado === 1) {
+                return 'confirmados';
+            }
+            const estadoTexto = (pedido.estado_pedido || '').toString().toLowerCase().trim();
+            if (estadoTexto.includes('cancel') || estadoTexto.includes('rechaz')) {
+                return 'cancelados';
+            }
+            return 'pendientes';
+        }
+
+        function coincideCanalPedido(canalPedido, filtroCanal) {
+            if (!filtroCanal) return true;
+            const canalNormalizado = (canalPedido || '').toString().toLowerCase().trim();
+            if (filtroCanal === 'whatsapp') {
+                return canalNormalizado.includes('whatsapp') || canalNormalizado.includes('wsp');
+            }
+            if (filtroCanal === 'email') {
+                return canalNormalizado.includes('email') || canalNormalizado.includes('mail') || canalNormalizado.includes('correo');
+            }
+            return canalNormalizado === filtroCanal;
+        }
+
+        function actualizarBadgeFiltros() {
+            const badge = document.getElementById('badgeFiltrosActivos');
+            if (!badge) return;
+
+            const camposFiltro = [
+                'filtroEstadoPedido',
+                'filtroPagoPedido',
+                'filtroCanalPedido',
+                'filtroFechaDesde',
+                'filtroFechaHasta',
+                'filtroTotalMin',
+                'filtroTotalMax'
+            ];
+
+            let activos = 0;
+            camposFiltro.forEach((id) => {
+                const val = (document.getElementById(id)?.value || '').trim();
+                if (val !== '') activos++;
+            });
+
+            if (activos > 0) {
+                badge.textContent = activos;
+                badge.classList.remove('d-none');
+            } else {
+                badge.classList.add('d-none');
+            }
+        }
+
+        function aplicarFiltrosPedidos(reiniciarPagina = true) {
+            const texto = (document.getElementById('buscadorPedidos')?.value || '').toLowerCase().trim();
+            const estadoSeleccionado = (document.getElementById('filtroEstadoPedido')?.value || '').trim();
+            const pagoSeleccionado = (document.getElementById('filtroPagoPedido')?.value || '').trim();
+            const canalSeleccionado = (document.getElementById('filtroCanalPedido')?.value || '').trim();
+            const fechaDesdeStr = document.getElementById('filtroFechaDesde')?.value || '';
+            const fechaHastaStr = document.getElementById('filtroFechaHasta')?.value || '';
+            const totalMinRaw = document.getElementById('filtroTotalMin')?.value;
+            const totalMaxRaw = document.getElementById('filtroTotalMax')?.value;
+
+            const totalMin = totalMinRaw !== '' && totalMinRaw !== undefined ? parseFloat(totalMinRaw) : null;
+            const totalMax = totalMaxRaw !== '' && totalMaxRaw !== undefined ? parseFloat(totalMaxRaw) : null;
+
+            const fechaDesde = fechaDesdeStr ? new Date(`${fechaDesdeStr}T00:00:00`) : null;
+            const fechaHasta = fechaHastaStr ? new Date(`${fechaHastaStr}T23:59:59.999`) : null;
+
+            pedidosFiltradosGlobal = pedidosGlobal.filter((p) => {
+                const coincideTexto =
+                    !texto ||
+                    (p.codigo_unico || '').toLowerCase().includes(texto) ||
+                    (p.cliente_nombre || '').toLowerCase().includes(texto) ||
+                    (p.cliente_email || '').toLowerCase().includes(texto);
+
+                if (!coincideTexto) return false;
+
+                if (estadoSeleccionado && (p.estado_pedido || '').trim() !== estadoSeleccionado) {
+                    return false;
+                }
+
+                if (pagoSeleccionado && clasificarPagoPedido(p) !== pagoSeleccionado) {
+                    return false;
+                }
+
+                if (!coincideCanalPedido(p.canal_notificacion, canalSeleccionado)) {
+                    return false;
+                }
+
+                if (fechaDesde || fechaHasta) {
+                    const fechaPedido = p.fecha_pedido ? new Date(p.fecha_pedido) : null;
+                    if (!fechaPedido || Number.isNaN(fechaPedido.getTime())) return false;
+                    if (fechaDesde && fechaPedido < fechaDesde) return false;
+                    if (fechaHasta && fechaPedido > fechaHasta) return false;
+                }
+
+                const monto = Number(p.monto_final || 0);
+                if (totalMin !== null && !Number.isNaN(totalMin) && monto < totalMin) return false;
+                if (totalMax !== null && !Number.isNaN(totalMax) && monto > totalMax) return false;
+
+                return true;
+            });
+
+            if (reiniciarPagina) {
+                paginaActual = 1;
+            }
+            actualizarBadgeFiltros();
+            renderizarTabla(pedidosFiltradosGlobal);
+        }
+
         async function cargarPedidos() {
             try {
                 const res = await fetch(`${API}/admin/todos`);
                 pedidosGlobal = await res.json();
-                renderizarTabla(pedidosGlobal);
+                aplicarFiltrosPedidos(false);
             } catch (error) {
                 console.error("Error al cargar pedidos:", error);
+                mostrarNotificacion('Error al cargar los pedidos.', 'error');
             }
         }
 
         function renderizarTabla(pedidos) {
             const tbody = document.getElementById('tablaPedidosBody');
             tbody.innerHTML = '';
+
+            const contadorEl = document.getElementById('contadorPedidosFiltrados');
+            if (contadorEl) {
+                contadorEl.textContent = `Mostrando ${pedidos.length} de ${pedidosGlobal.length} pedidos`;
+            }
 
             const inicio = (paginaActual - 1) * porPagina;
             const fin = inicio + porPagina;
@@ -153,7 +347,7 @@
             const esProduccion = rolUser === 'produccion';
 
             if (pedidosPagina.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">No se encontraron pedidos.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">No se encontraron pedidos con los filtros seleccionados.</td></tr>`;
                 renderizarPaginacion(0);
                 return;
             }
@@ -175,6 +369,7 @@
                             <option value="En preparación" ${p.estado_pedido === 'En preparación' ? 'selected' : ''}>En preparación</option>
                             <option value="Listo para retirar" ${p.estado_pedido === 'Listo para retirar' ? 'selected' : ''}>Listo para retirar</option>
                             <option value="Entregado" ${p.estado_pedido === 'Entregado' ? 'selected' : ''}>Entregado</option>
+                            <option value="Cancelado" ${p.estado_pedido === 'Cancelado' ? 'selected' : ''}>Cancelado</option>
                         </select>
                     </td>
                     <td class="text-center">
@@ -244,7 +439,6 @@
             }
         }
 
-
         function renderizarPaginacion(totalItems) {
             const totalPaginas = Math.ceil(totalItems / porPagina);
             const ul = document.getElementById('paginacionPedidos');
@@ -260,18 +454,25 @@
 
         function cambiarPagina(num) {
             paginaActual = num;
-            renderizarTabla(pedidosGlobal);
+            renderizarTabla(pedidosFiltradosGlobal);
         }
 
-        document.getElementById('buscadorPedidos').addEventListener('input', (e) => {
-            const texto = e.target.value.toLowerCase();
-            const filtrados = pedidosGlobal.filter(p => 
-                p.codigo_unico.toLowerCase().includes(texto) ||
-                p.cliente_nombre.toLowerCase().includes(texto) ||
-                (p.cliente_email && p.cliente_email.toLowerCase().includes(texto))
-            );
-            paginaActual = 1;
-            renderizarTabla(filtrados);
+        ['buscadorPedidos', 'filtroEstadoPedido', 'filtroPagoPedido', 'filtroCanalPedido', 'filtroFechaDesde', 'filtroFechaHasta', 'filtroTotalMin', 'filtroTotalMax']
+            .forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.addEventListener('input', () => aplicarFiltrosPedidos(true));
+                    el.addEventListener('change', () => aplicarFiltrosPedidos(true));
+                }
+            });
+
+        document.getElementById('btnLimpiarFiltrosPedidos')?.addEventListener('click', () => {
+            ['buscadorPedidos', 'filtroEstadoPedido', 'filtroPagoPedido', 'filtroCanalPedido', 'filtroFechaDesde', 'filtroFechaHasta', 'filtroTotalMin', 'filtroTotalMax']
+                .forEach((id) => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = '';
+                });
+            aplicarFiltrosPedidos(true);
         });
 
         async function verDetallePedido(idPedido) {
