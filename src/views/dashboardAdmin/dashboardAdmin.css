@@ -1,0 +1,113 @@
+:root {
+    --durazno-suave: #FFBB94;
+    --coral-pastel: #FB9590;
+    --frambuesa: #DC586D;
+    --baya-intensa: #A33757;
+    --ciruela-vino: #852E4E;
+    --ciruela-oscuro: #4C1D3D;
+}
+
+body {
+    background: linear-gradient(155deg, var(--durazno-suave) 0%, #ffd5be 48%, var(--coral-pastel) 100%);
+    color: var(--ciruela-oscuro);
+    min-height: 100vh;
+}
+
+.banner-bi-pasteleria {
+    background-color: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(163, 55, 87, 0.25);
+    border-left: 5px solid var(--baya-intensa) !important;
+    border-radius: 18px;
+}
+
+.titulo-bi {
+    color: var(--ciruela-oscuro);
+}
+
+.card-admin-pasteleria {
+    background-color: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(163, 55, 87, 0.25);
+    border-radius: 18px;
+}
+
+.kpi-card {
+    border: none;
+    border-radius: 16px;
+    color: #ffffff;
+}
+
+.kpi-ventas {
+    background: linear-gradient(135deg, var(--ciruela-oscuro) 0%, var(--ciruela-vino) 100%);
+}
+
+.kpi-pedidos {
+    background: linear-gradient(135deg, var(--baya-intensa) 0%, var(--frambuesa) 100%);
+}
+
+.kpi-stock {
+    background: linear-gradient(135deg, var(--ciruela-vino) 0%, var(--baya-intensa) 100%);
+}
+
+.tabla-pasteleria thead th {
+    background: linear-gradient(90deg, var(--ciruela-oscuro) 0%, var(--ciruela-vino) 100%);
+    color: #ffffff;
+    border: none;
+}
+
+.badge-estado-pendiente {
+    background-color: var(--durazno-suave) !important;
+    color: var(--ciruela-oscuro);
+    font-weight: 600;
+}
+
+.badge-estado-proceso {
+    background-color: var(--coral-pastel) !important;
+    color: var(--ciruela-oscuro);
+    font-weight: 600;
+}
+
+.badge-estado-entregado {
+    background-color: var(--baya-intensa) !important;
+    color: #ffffff;
+}
+
+.badge-estado-cancelado {
+    background-color: var(--ciruela-oscuro) !important;
+    color: #ffffff;
+}
+
+.btn-accion-pasteleria {
+    background: linear-gradient(90deg, var(--baya-intensa) 0%, var(--frambuesa) 100%);
+    border: none;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.btn-accion-pasteleria:hover {
+    background: linear-gradient(90deg, var(--ciruela-oscuro) 0%, var(--ciruela-vino) 100%);
+    color: #ffffff;
+}
+
+.btn-outline-pasteleria {
+    border: 1px solid var(--baya-intensa);
+    color: var(--baya-intensa);
+    font-weight: 600;
+}
+
+.btn-outline-pasteleria:hover {
+    background-color: var(--baya-intensa);
+    color: #ffffff;
+}
+
+.form-switch .form-check-input:checked {
+    background-color: var(--baya-intensa);
+    border-color: var(--baya-intensa);
+}
+
+.estado-sorteo-activo {
+    color: var(--baya-intensa) !important;
+}
+
+.estado-sorteo-inactivo {
+    color: var(--ciruela-oscuro) !important;
+}

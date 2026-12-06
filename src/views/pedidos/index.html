@@ -6,6 +6,7 @@
     <title>Gestión de Pedidos - Admin</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="pedidos.css">
     <script>
     const usuarioGuardado = JSON.parse(localStorage.getItem('usuarioLogueado'));
     // Permitimos el ingreso a cualquier rol que no sea cliente
@@ -14,29 +15,29 @@
     }
     </script>
 </head>
-<body class="bg-light">
+<body>
 
     <!-- Header Compartido -->
     <div id="header-container"></div>
 
-    <div class="container my-4">
+    <div class="container my-4 pb-4">
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2><i class="fas fa-clipboard-list me-2"></i> Gestión de Pedidos</h2>
+            <h2 class="fw-bold titulo-seccion mb-0"><i class="fas fa-clipboard-list me-2"></i> Gestión de Pedidos</h2>
         </div>
 
         <!-- Buscador -->
-        <div class="card shadow-sm mb-4">
+        <div class="card card-admin-pasteleria shadow-sm mb-4">
             <div class="card-body">
                 <input type="text" id="buscadorPedidos" class="form-control" placeholder="Buscar por código de pedido, cliente o email...">
             </div>
         </div>
 
         <!-- Tabla de Pedidos -->
-        <div class="card shadow-sm">
+        <div class="card card-admin-pasteleria shadow-sm">
             <div class="card-body">
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle">
-                        <thead class="table-dark">
+                    <table class="table table-hover align-middle tabla-pasteleria mb-0">
+                        <thead>
                             <tr>
                                 <th>Código</th>
                                 <th>Cliente</th>
@@ -56,15 +57,15 @@
                 <!-- Modal de Detalle de Pedido -->
                 <div class="modal fade" id="modalDetallePedido" tabindex="-1" aria-labelledby="modalDetalleLabel" aria-hidden="true">
                     <div class="modal-dialog modal-lg">
-                        <div class="modal-content">
-                            <div class="modal-header bg-dark text-white">
-                                <h5 class="modal-title" id="modalDetalleLabel"><i class="fas fa-receipt me-2"></i> Detalle del Pedido</h5>
+                        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                            <div class="modal-header modal-header-detalle">
+                                <h5 class="modal-title fw-bold" id="modalDetalleLabel"><i class="fas fa-receipt me-2"></i> Detalle del Pedido</h5>
                                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
                             <div class="modal-body" id="contenidoDetalleModal">
                                 <!-- Se inyecta dinámicamente -->
                             </div>
-                            <div class="modal-footer">
+                            <div class="modal-footer border-0">
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
                             </div>
                         </div>
@@ -81,7 +82,6 @@
         </div>
     </div>
 
-    <!-- Asegúrate de tener esta etiqueta de script de Bootstrap -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         const API = '/api/pedidos';
@@ -89,14 +89,12 @@
         let paginaActual = 1;
         const porPagina = 8;
 
-        // Función global de cierre de sesión para el panel admin
         function cerrarSesionAdmin() {
             localStorage.removeItem('usuarioLogueado');
             localStorage.removeItem('token');
             window.location.href = '../login.html'; 
         }
 
-        // Carga automática del Header común y aplicación inmediata de roles
         fetch('../partials/header.html')
             .then(res => res.text())
             .then(data => {
@@ -104,7 +102,6 @@
                 if (headerContainer) {
                     headerContainer.innerHTML = data;
 
-                    // 🌟 FILTRAR EL MENÚ SEGÚN EL ROL DEL USUARIO
                     try {
                         const usuarioStr = localStorage.getItem('usuarioLogueado');
                         if (usuarioStr) {
@@ -150,7 +147,6 @@
             const fin = inicio + porPagina;
             const pedidosPagina = pedidos.slice(inicio, fin);
 
-            // 🌟 Verificamos si el usuario actual es de Producción para restringir la eliminación
             const usuarioActual = JSON.parse(localStorage.getItem('usuarioLogueado')) || {};
             const rolUser = (usuarioActual.nombre_rol || '').toLowerCase().trim();
             const esProduccion = rolUser === 'produccion';
@@ -164,14 +160,14 @@
             pedidosPagina.forEach(p => {
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td><strong>${p.codigo_unico}</strong></td>
+                    <td><strong style="color: var(--baya-intensa);">${p.codigo_unico}</strong></td>
                     <td>
-                        <div>${p.cliente_nombre}</div>
+                        <div class="fw-bold">${p.cliente_nombre}</div>
                         <small class="text-muted">${p.cliente_email || ''}</small>
                     </td>
                     <td>${new Date(p.fecha_pedido).toLocaleString()}</td>
-                    <td>$${Number(p.monto_final).toFixed(2)}</td>
-                    <td><span class="badge bg-secondary">${p.canal_notificacion}</span></td>
+                    <td class="fw-semibold">$${Number(p.monto_final).toFixed(2)}</td>
+                    <td><span class="badge badge-canal">${p.canal_notificacion}</span></td>
                     <td>
                         <select class="form-select form-select-sm select-estado" data-id="${p.id_pedido}">
                             <option value="Pendiente" ${p.estado_pedido === 'Pendiente' ? 'selected' : ''}>Pendiente</option>
@@ -194,7 +190,6 @@
                 tbody.appendChild(tr);
             });
 
-            // Event listener para actualizar estado al cambiar el select
             document.querySelectorAll('.select-estado').forEach(select => {
                 select.addEventListener('change', async (e) => {
                     const idPedido = e.target.getAttribute('data-id');
@@ -256,7 +251,6 @@
             renderizarTabla(pedidosGlobal);
         }
 
-        // Filtro de búsqueda en tiempo real
         document.getElementById('buscadorPedidos').addEventListener('input', (e) => {
             const texto = e.target.value.toLowerCase();
             const filtrados = pedidosGlobal.filter(p => 
@@ -301,14 +295,13 @@
                     `;
                 });
 
-                // Información de Pago y Previsualización Directa de la Imagen
                 const metodoPago = pedido.metodo_pago || 'Efectivo al Retirar';
                 let comprobanteHtml = '<span class="text-muted">Sin comprobante adjunto (Pago en efectivo)</span>';
 
                 if (pedido.comprobante_pago) {
                     comprobanteHtml = `
                         <div class="mb-2">
-                            <span class="fw-bold text-dark"><i class="fas fa-file-image me-1"></i> ${pedido.comprobante_pago}</span>
+                            <span class="fw-bold"><i class="fas fa-file-image me-1"></i> ${pedido.comprobante_pago}</span>
                         </div>
                         <div class="border rounded p-2 bg-white text-center">
                             <img src="/uploads/${pedido.comprobante_pago}" alt="Comprobante de Pago" class="img-fluid rounded shadow-sm" style="max-height: 250px; object-fit: contain;" onerror="this.onerror=null; this.src='https://placehold.co/400x200?text=Comprobante+no+encontrado';">
@@ -322,13 +315,13 @@
                 }
                 
                 const estadoPagoBadge = pedido.pago_confirmado 
-                    ? '<span class="badge bg-success">Confirmado ✅</span>' 
-                    : '<span class="badge bg-warning text-dark">Pendiente de Verificación ⏳</span>';
+                    ? '<span class="badge badge-pago-ok">Confirmado ✅</span>' 
+                    : '<span class="badge badge-pago-pendiente">Pendiente de Verificación ⏳</span>';
 
                 const contenido = `
                     <div class="row mb-3">
                         <div class="col-md-6">
-                            <p><strong>Código del Pedido:</strong> <span class="text-primary">${pedido.codigo_unico}</span></p>
+                            <p><strong>Código del Pedido:</strong> <span class="fw-bold" style="color: var(--baya-intensa);">${pedido.codigo_unico}</span></p>
                             <p><strong>Cliente:</strong> ${pedido.cliente_nombre}</p>
                             <p><strong>DNI:</strong> ${pedido.cliente_dni || 'No registrado'}</p>
                         </div>
@@ -336,11 +329,11 @@
                             <p><strong>Fecha:</strong> ${new Date(pedido.fecha_pedido).toLocaleString()}</p>
                             <p><strong>Email:</strong> ${pedido.cliente_email}</p>
                             <p><strong>Teléfono:</strong> ${pedido.cliente_telefono || 'No registrado'}</p>
-                            <p><strong>Estado:</strong> <span class="badge bg-info text-dark">${pedido.estado_pedido}</span></p>
+                            <p><strong>Estado:</strong> <span class="badge badge-canal">${pedido.estado_pedido}</span></p>
                         </div>
                     </div>
                     <hr>
-                    <h6>Productos Solicitados:</h6>
+                    <h6 class="fw-bold">Productos Solicitados:</h6>
                     <div class="table-responsive">
                         <table class="table table-sm table-bordered align-middle">
                             <thead class="table-light">
@@ -357,13 +350,13 @@
                         </table>
                     </div>
                     <div class="text-end mt-3 mb-4">
-                        <h5>Total Final: <span class="text-success">$${Number(pedido.monto_final).toFixed(2)}</span></h5>
+                        <h5 class="fw-bold">Total Final: <span style="color: var(--baya-intensa);">$${Number(pedido.monto_final).toFixed(2)}</span></h5>
                     </div>
 
                     <!-- APARTADO DE PAGO Y VERIFICACIÓN -->
                     <hr>
                     <h5 class="fw-bold mb-3"><i class="fas fa-credit-card me-2"></i> Verificación de Pago</h5>
-                    <div class="bg-light p-3 rounded mb-3 small">
+                    <div class="box-verificacion-pago p-3 mb-3 small">
                         <div class="mb-2"><strong>Método de Pago:</strong> ${metodoPago}</div>
                         <div class="mb-2"><strong>Comprobante de Pago:</strong></div>
                         ${comprobanteHtml}
@@ -371,7 +364,7 @@
                     </div>
 
                     <div class="d-flex gap-2">
-                        <button class="btn btn-success btn-sm fw-bold w-50 py-2" onclick="cambiarEstadoPago(${pedido.id_pedido}, true)">
+                        <button class="btn btn-confirmar-pago btn-sm fw-bold w-50 py-2" onclick="cambiarEstadoPago(${pedido.id_pedido}, true)">
                             ✅ Confirmar Pago y Pedido
                         </button>
                         <button class="btn btn-danger btn-sm fw-bold w-50 py-2" onclick="pedirMotivoError(${pedido.id_pedido})">
@@ -391,7 +384,6 @@
             }
         }
 
-        // Funciones para manejar la verificación de pagos
         async function cambiarEstadoPago(idPedido, confirmado, motivo = '') {
             try {
                 const res = await fetch(`${API}/${idPedido}/pago`, {
@@ -419,7 +411,6 @@
             }
         }
 
-        // Ejecutar al cargar la página
         document.addEventListener('DOMContentLoaded', () => {
             cargarPedidos();
         });
