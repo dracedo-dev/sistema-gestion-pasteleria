@@ -7,57 +7,69 @@
     --ciruela-oscuro: #4C1D3D;
 }
 
-.navbar.navbar-admin-pasteleria {
-    background: linear-gradient(90deg, var(--ciruela-oscuro) 0%, var(--ciruela-vino) 100%) !important;
-    border-bottom: 2px solid var(--frambuesa);
+nav.navbar.header-admin-rose {
+    background: linear-gradient(90deg, #4C1D3D 0%, #852E4E 100%);
+    background-color: #6d2443;
+    border-bottom: 2px solid #A33757;
+    padding-top: 0.6rem;
+    padding-bottom: 0.6rem;
 }
 
-.navbar-admin-pasteleria .navbar-brand {
-    color: var(--durazno-suave) !important;
+nav.navbar.header-admin-rose .navbar-brand {
+    color: #FFBB94;
+    font-weight: 700;
 }
 
-.navbar-admin-pasteleria .navbar-brand:hover {
-    color: #ffffff !important;
+nav.navbar.header-admin-rose .navbar-brand:hover {
+    color: #ffffff;
 }
 
-.navbar-admin-pasteleria .nav-link {
-    color: #ffffff !important;
+nav.navbar.header-admin-rose .nav-link {
+    color: #fff6f0;
     font-weight: 500;
     border-radius: 8px;
-    padding: 0.45rem 0.75rem !important;
+    padding: 0.4rem 0.7rem;
     transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.navbar-admin-pasteleria .nav-link:hover,
-.navbar-admin-pasteleria .nav-link.active {
-    background-color: rgba(255, 187, 148, 0.22);
-    color: var(--durazno-suave) !important;
+nav.navbar.header-admin-rose .nav-link:hover {
+    background-color: rgba(255, 187, 148, 0.2);
+    color: #FFBB94;
 }
 
-.navbar-admin-pasteleria .navbar-toggler {
-    border-color: rgba(255, 187, 148, 0.55);
-}
-
-.btn-menu-cliente-nav {
-    border: 1px solid var(--durazno-suave) !important;
-    color: var(--durazno-suave) !important;
-    background-color: transparent;
+nav.navbar.header-admin-rose .nav-link.active {
+    background-color: #A33757;
+    color: #ffffff;
     font-weight: 600;
 }
 
-.btn-menu-cliente-nav:hover {
-    background-color: var(--durazno-suave) !important;
-    color: var(--ciruela-oscuro) !important;
+nav.navbar.header-admin-rose .btn-header-cliente {
+    background-color: #FFBB94 !important;
+    border: 1px solid #FFBB94 !important;
+    color: #4C1D3D !important;
+    font-weight: 700;
+    border-radius: 8px;
+    padding: 0.35rem 0.75rem;
+    white-space: nowrap;
 }
 
-.btn-cerrar-sesion-nav {
-    background-color: var(--frambuesa) !important;
-    border: none !important;
-    color: #ffffff !important;
-    font-weight: 600;
+nav.navbar.header-admin-rose .btn-header-cliente:hover {
+    background-color: #fff6f0 !important;
+    border-color: #fff6f0 !important;
+    color: #4C1D3D !important;
 }
 
-.btn-cerrar-sesion-nav:hover {
-    background-color: var(--baya-intensa) !important;
+nav.navbar.header-admin-rose .btn-header-logout {
+    background-color: #DC586D !important;
+    border: 1px solid #FFBB94 !important;
     color: #ffffff !important;
+    font-weight: 700;
+    border-radius: 8px;
+    padding: 0.35rem 0.75rem;
+    white-space: nowrap;
+}
+
+nav.navbar.header-admin-rose .btn-header-logout:hover {
+    background-color: #FB9590 !important;
+    color: #4C1D3D !important;
 }

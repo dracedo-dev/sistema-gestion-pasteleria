@@ -1,6 +1,64 @@
-<link rel="stylesheet" href="/partials/header.css?v=2">
+<style>
+    .header-admin-rose {
+        background: linear-gradient(90deg, #4C1D3D 0%, #852E4E 100%) !important;
+        border-bottom: 2px solid #A33757 !important;
+    }
 
-<nav class="navbar navbar-expand-lg navbar-dark navbar-admin-pasteleria shadow-sm">
+    .header-admin-rose .navbar-brand {
+        color: #FFBB94 !important;
+        font-weight: 700;
+    }
+
+    .header-admin-rose .nav-link {
+        color: #fff6f0 !important;
+        font-weight: 500;
+        border-radius: 8px;
+        padding: 0.4rem 0.7rem !important;
+    }
+
+    .header-admin-rose .nav-link:hover {
+        background-color: rgba(255, 187, 148, 0.2) !important;
+        color: #FFBB94 !important;
+    }
+
+    .header-admin-rose .nav-link.active {
+        background-color: #A33757 !important;
+        color: #ffffff !important;
+        font-weight: 600;
+    }
+
+    .header-admin-rose .btn-header-cliente {
+        background-color: #FFBB94 !important;
+        color: #4C1D3D !important;
+        border: 1px solid #FFBB94 !important;
+        font-weight: 700 !important;
+        border-radius: 8px !important;
+        padding: 0.38rem 0.8rem !important;
+        white-space: nowrap;
+    }
+
+    .header-admin-rose .btn-header-cliente:hover {
+        background-color: #fff6f0 !important;
+        color: #4C1D3D !important;
+    }
+
+    .header-admin-rose .btn-header-logout {
+        background-color: #DC586D !important;
+        color: #ffffff !important;
+        border: 1px solid #FFBB94 !important;
+        font-weight: 700 !important;
+        border-radius: 8px !important;
+        padding: 0.38rem 0.8rem !important;
+        white-space: nowrap;
+    }
+
+    .header-admin-rose .btn-header-logout:hover {
+        background-color: #FB9590 !important;
+        color: #4C1D3D !important;
+    }
+</style>
+
+<nav class="navbar navbar-expand-lg navbar-dark header-admin-rose shadow-sm">
     <div class="container-fluid">
         <a class="navbar-brand fw-bold" href="/dashboardAdmin/index.html">🧁 Rose Pastelería</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
@@ -19,9 +77,21 @@
                 <li class="nav-item" data-roles="administrador,produccion"><a class="nav-link" href="/pedidos/index.html">Pedidos</a></li>
             </ul>
             <div class="d-flex align-items-center gap-2">
-                <a href="/dashboardCliente/index.html" class="btn btn-menu-cliente-nav btn-sm" target="_blank">🌐 Ver Menú Cliente</a>
-                <button onclick="cerrarSesionAdmin()" class="btn btn-cerrar-sesion-nav btn-sm">Cerrar Sesión</button>
+                <a href="/dashboardCliente/index.html" class="btn btn-header-cliente btn-sm" target="_blank" style="background-color:#FFBB94; color:#4C1D3D; border:1px solid #FFBB94; font-weight:700;">Ver Menú Cliente</a>
+                <button onclick="cerrarSesionAdmin()" class="btn btn-header-logout btn-sm" style="background-color:#DC586D; color:#ffffff; border:1px solid #FFBB94; font-weight:700;">Cerrar Sesión</button>
             </div>
         </div>
     </div>
 </nav>
+
+<script>
+    (function marcarEnlaceActivoHeader() {
+        const rutaActual = window.location.pathname;
+        document.querySelectorAll('.header-admin-rose .nav-link').forEach(link => {
+            const href = link.getAttribute('href');
+            if (href && rutaActual.endsWith(href)) {
+                link.classList.add('active');
+            }
+        });
+    })();
+</script>
