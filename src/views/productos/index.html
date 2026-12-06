@@ -6,45 +6,49 @@
     <title>Gestión de Productos - Admin Pastelería</title>
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Estilos propios de la vista -->
+    <link rel="stylesheet" href="productos.css">
     <script>
         const usuarioGuardado = JSON.parse(localStorage.getItem('usuarioLogueado'));
-        // Permitimos el ingreso a cualquier rol que no sea cliente
         if (!usuarioGuardado || !usuarioGuardado.nombre_rol || usuarioGuardado.nombre_rol.toLowerCase() === 'cliente') {
-            window.location.href = '../login.html'; 
+            window.location.href = '../login.html';
         }
     </script>
 </head>
-<body class="bg-light">
+<body>
 
     <!-- Header Compartido -->
     <div id="header-container"></div>
 
-    <div class="container mt-4">
-        <h2 class="mb-4">Gestión de Productos</h2>
+    <div class="container mt-4 pb-4">
+        <h2 class="mb-4 fw-bold titulo-seccion">Gestión de Productos</h2>
 
         <!-- SECCIÓN PRODUCTOS -->
-        <div class="card shadow p-4 mb-4 bg-white rounded">
-            <div class="row mb-3">
+        <div class="card card-admin-pasteleria shadow p-4 mb-4">
+            <div class="row mb-3 g-2">
                 <div class="col-md-8">
                     <input type="text" id="searchProductoAdmin" class="form-control" placeholder="Buscar por nombre o descripción...">
                 </div>
                 <div class="col-md-4 text-end" id="contenedorBtnNuevo">
-                    <button class="btn btn-success w-100" onclick="abrirModalProducto()">+ Nuevo Producto</button>
+                    <button class="btn btn-nuevo-pasteleria w-100" onclick="abrirModalProducto()">+ Nuevo Producto</button>
                 </div>
             </div>
-            <table class="table table-hover align-middle">
-                <thead class="table-dark">
-                    <tr>
-                        <th>ID</th>
-                        <th>Producto</th>
-                        <th>Categoría</th>
-                        <th>Precio Base</th>
-                        <th>Descripción</th>
-                        <th class="text-center">Acciones</th>
-                    </tr>
-                </thead>
-                <tbody id="tablaProductosAdmin"></tbody>
-            </table>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle tabla-pasteleria mb-0">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Imagen</th>
+                            <th>Producto</th>
+                            <th>Categoría</th>
+                            <th>Precio Base</th>
+                            <th>Descripción</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaProductosAdmin"></tbody>
+                </table>
+            </div>
             <nav class="mt-3">
                 <ul class="pagination justify-content-center" id="paginationProductos"></ul>
             </nav>
@@ -54,34 +58,42 @@
     <!-- MODAL CREAR / EDITAR PRODUCTO -->
     <div class="modal fade" id="modalProducto" tabindex="-1">
         <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header bg-success text-white">
-                    <h5 class="modal-title" id="tituloModalProducto">Registrar Nuevo Producto</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="modal-header modal-header-crear">
+                    <h5 class="modal-title fw-bold" id="tituloModalProducto">Registrar Nuevo Producto</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
-                <form id="formProducto">
+                <form id="formProducto" enctype="multipart/form-data">
                     <div class="modal-body">
                         <input type="hidden" id="prodId">
                         <div class="mb-3">
-                            <label class="form-label">Nombre del Producto *</label>
+                            <label class="form-label fw-semibold">Nombre del Producto *</label>
                             <input type="text" id="prodNombre" class="form-control" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Categoría *</label>
+                            <label class="form-label fw-semibold">Categoría *</label>
                             <select id="prodCategoria" class="form-select" required></select>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Precio Base ($) *</label>
+                            <label class="form-label fw-semibold">Precio Base ($) *</label>
                             <input type="number" step="0.01" id="prodPrecio" class="form-control" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Descripción</label>
+                            <label class="form-label fw-semibold">Imagen del Producto</label>
+                            <input type="file" id="prodImagen" class="form-control" accept="image/*">
+                            <small class="text-muted">Formatos de imagen (JPG, PNG, WEBP). Si editas y no eliges otra, se conserva la actual.</small>
+                            <div class="mt-2 text-center" id="contenedorPreviewImagen" style="display: none;">
+                                <img id="previewProdImagen" src="" alt="Vista previa" class="img-preview-modal">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Descripción</label>
                             <textarea id="prodDescripcion" class="form-control" rows="3"></textarea>
                         </div>
                     </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-success">Guardar</button>
+                    <div class="modal-footer border-0">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-guardar-pasteleria px-4">Guardar</button>
                     </div>
                 </form>
             </div>
@@ -91,10 +103,10 @@
     <!-- MODAL DETALLE / HISTORIAL DE PEDIDOS DEL PRODUCTO -->
     <div class="modal fade" id="modalDetalleProducto" tabindex="-1">
         <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header bg-info text-white">
-                    <h5 class="modal-title" id="tituloDetalleProducto">Historial de Pedidos</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="modal-header modal-header-detalle">
+                    <h5 class="modal-title fw-bold" id="tituloDetalleProducto">Historial de Pedidos</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
                     <table class="table table-striped align-middle">
@@ -110,43 +122,39 @@
                         <tbody id="tablaDetallePedidosProducto"></tbody>
                     </table>
                 </div>
-                <div class="modal-footer">
+                <div class="modal-footer border-0">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
                 </div>
             </div>
         </div>
     </div>
 
-<!-- Bootstrap JS Bundle -->
+    <!-- Bootstrap JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         const API = 'http://localhost:3000/api';
+        const IMAGEN_FALLBACK_ADMIN = 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=400&q=70';
 
-        // Función auxiliar para incluir la autenticación en cada petición
-        function obtenerHeaders() {
+        function obtenerHeaders(esFormData = false) {
             const token = localStorage.getItem('token');
             return {
-                'Content-Type': 'application/json',
+                ...(esFormData ? {} : { 'Content-Type': 'application/json' }),
                 ...(token ? { 'Authorization': `Bearer ${token}` } : {})
             };
         }
 
-        // Función global de cierre de sesión para el panel admin
         function cerrarSesionAdmin() {
             localStorage.removeItem('usuarioLogueado');
             localStorage.removeItem('token');
-            window.location.href = '../login.html'; 
+            window.location.href = '../login.html';
         }
 
-        // Carga automática del Header común y aplicación inmediata de roles
         fetch('../partials/header.html')
             .then(res => res.text())
             .then(data => {
                 const headerContainer = document.getElementById('header-container');
                 if (headerContainer) {
                     headerContainer.innerHTML = data;
-
-                    // 🌟 FILTRAR EL MENÚ SEGÚN EL ROL DEL USUARIO
                     try {
                         const usuarioStr = localStorage.getItem('usuarioLogueado');
                         if (usuarioStr) {
@@ -209,6 +217,26 @@
             }
         };
 
+        function actualizarPreviewImagen(url) {
+            const cont = document.getElementById('contenedorPreviewImagen');
+            const img = document.getElementById('previewProdImagen');
+            if (!cont || !img) return;
+            if (url) {
+                img.src = url;
+                cont.style.display = 'block';
+            } else {
+                img.src = '';
+                cont.style.display = 'none';
+            }
+        }
+
+        document.getElementById('prodImagen')?.addEventListener('change', (e) => {
+            const archivo = e.target.files?.[0];
+            if (archivo) {
+                actualizarPreviewImagen(URL.createObjectURL(archivo));
+            }
+        });
+
         // ================= PRODUCTOS =================
         let paginaActualProd = 1;
         const porPaginaProd = 5;
@@ -223,7 +251,7 @@
                 const categorias = await res.json();
                 const select = document.getElementById('prodCategoria');
                 if (!select) return;
-                select.innerHTML = `<option value="">Seleccione una categoría...</option>` + 
+                select.innerHTML = `<option value="">Seleccione una categoría...</option>` +
                     categorias.map(c => `<option value="${c.id_categoria}">${c.nombre_categoria}</option>`).join('');
             } catch (err) { console.error("Error al cargar categorías activas:", err); }
         }
@@ -232,6 +260,7 @@
             document.getElementById('formProducto').reset();
             document.getElementById('prodId').value = '';
             document.getElementById('tituloModalProducto').innerText = 'Registrar Nuevo Producto';
+            actualizarPreviewImagen('');
             await cargarCategoriasActivasEnSelect();
             abrirModal('modalProducto');
         }
@@ -240,7 +269,7 @@
             try {
                 const searchEl = document.getElementById('searchProductoAdmin');
                 const q = searchEl ? searchEl.value : '';
-                const res = await fetch(`${API}/productos?q=${q}`, {
+                const res = await fetch(`${API}/productos?q=${encodeURIComponent(q)}`, {
                     headers: obtenerHeaders(),
                     credentials: 'include'
                 });
@@ -257,42 +286,47 @@
             const tbody = document.getElementById('tablaProductosAdmin');
             if (!tbody) return;
 
-            // 🌟 Verificamos el rol del usuario actual
             const usuarioActual = JSON.parse(localStorage.getItem('usuarioLogueado')) || {};
             const rolUser = (usuarioActual.nombre_rol || '').toLowerCase().trim();
             const esMarketing = rolUser === 'marketing';
             const esStock = rolUser === 'control de stock';
             const esProduccion = rolUser === 'produccion';
 
-            // Ocultar botón de "+ Nuevo Producto" si es Marketing o Producción (Stock SÍ puede crear)
             const contenedorBtnNuevo = document.getElementById('contenedorBtnNuevo');
             if (contenedorBtnNuevo) {
                 contenedorBtnNuevo.style.display = (esMarketing || esProduccion) ? 'none' : 'block';
             }
 
             if (datosPagina.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted">No se encontraron productos.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted">No se encontraron productos.</td></tr>`;
                 const pagUl = document.getElementById('paginationProductos');
                 if (pagUl) pagUl.innerHTML = '';
                 return;
             }
 
-            tbody.innerHTML = datosPagina.map(p => `
-                <tr>
-                    <td>${p.id_producto}</td>
-                    <td class="fw-bold">${p.nombre_producto}</td>
-                    <td><span class="badge bg-secondary">${p.nombre_categoria || '-'}</span></td>
-                    <td>$${parseFloat(p.precio_base).toFixed(2)}</td>
-                    <td>${p.descripcion || '-'}</td>
-                    <td class="text-center">
-                        <button class="btn btn-sm btn-info text-white me-1" title="Ver Historial" onclick="verDetalleProducto(${p.id_producto}, '${p.nombre_producto}')">👁️</button>
-                        ${(!esMarketing && !esProduccion) ? `
-                            <button class="btn btn-sm btn-primary me-1" title="Editar" onclick="prepararEditarProducto(${p.id_producto}, '${p.nombre_producto}', ${p.id_categoria}, ${p.precio_base}, '${p.descripcion || ''}')">✏️</button>
-                            ${!esStock ? `<button class="btn btn-sm btn-danger" title="Eliminar" onclick="eliminarProducto(${p.id_producto})">🗑️</button>` : ''}
-                        ` : '<span class="text-muted small">Solo lectura</span>'}
-                    </td>
-                </tr>
-            `).join('');
+            tbody.innerHTML = datosPagina.map(p => {
+                const imgSrc = p.imagen_url || IMAGEN_FALLBACK_ADMIN;
+                return `
+                    <tr>
+                        <td>${p.id_producto}</td>
+                        <td>
+                            <img src="${imgSrc}" alt="${p.nombre_producto}" class="img-thumb-producto"
+                                 onerror="this.onerror=null;this.src='${IMAGEN_FALLBACK_ADMIN}';">
+                        </td>
+                        <td class="fw-bold">${p.nombre_producto}</td>
+                        <td><span class="badge badge-categoria">${p.nombre_categoria || '-'}</span></td>
+                        <td>$${parseFloat(p.precio_base).toFixed(2)}</td>
+                        <td>${p.descripcion || '-'}</td>
+                        <td class="text-center">
+                            <button class="btn btn-sm btn-info text-white me-1" title="Ver Historial" onclick="verDetalleProducto(${p.id_producto}, '${encodeURIComponent(p.nombre_producto)}')">👁️</button>
+                            ${(!esMarketing && !esProduccion) ? `
+                                <button class="btn btn-sm btn-primary me-1" title="Editar" onclick="prepararEditarProducto(${p.id_producto})">✏️</button>
+                                ${!esStock ? `<button class="btn btn-sm btn-danger" title="Eliminar" onclick="eliminarProducto(${p.id_producto})">🗑️</button>` : ''}
+                            ` : '<span class="text-muted small">Solo lectura</span>'}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
 
             renderizarPaginacionProductos();
         };
@@ -311,18 +345,23 @@
 
         const cambiarPaginaProd = (p) => { paginaActualProd = p; renderizarTablaProductos(); };
 
-        async function prepararEditarProducto(id, nombre, idCategoria, precio, descripcion) {
+        async function prepararEditarProducto(id) {
+            const producto = listaProductosCache.find(item => item.id_producto === id);
+            if (!producto) return;
             await cargarCategoriasActivasEnSelect();
-            document.getElementById('prodId').value = id;
-            document.getElementById('prodNombre').value = nombre;
-            document.getElementById('prodCategoria').value = idCategoria;
-            document.getElementById('prodPrecio').value = precio;
-            document.getElementById('prodDescripcion').value = descripcion;
+            document.getElementById('prodId').value = producto.id_producto;
+            document.getElementById('prodNombre').value = producto.nombre_producto;
+            document.getElementById('prodCategoria').value = producto.id_categoria;
+            document.getElementById('prodPrecio').value = producto.precio_base;
+            document.getElementById('prodDescripcion').value = producto.descripcion || '';
+            document.getElementById('prodImagen').value = '';
+            actualizarPreviewImagen(producto.imagen_url || '');
             document.getElementById('tituloModalProducto').innerText = 'Editar Producto';
             abrirModal('modalProducto');
         }
 
-        async function verDetalleProducto(id, nombre) {
+        async function verDetalleProducto(id, nombreCodificado) {
+            const nombre = decodeURIComponent(nombreCodificado);
             try {
                 const tituloEl = document.getElementById('tituloDetalleProducto');
                 if (tituloEl) tituloEl.innerText = `Historial de Pedidos: ${nombre}`;
@@ -331,7 +370,7 @@
                     credentials: 'include'
                 });
                 const pedidos = await res.json();
-                
+
                 const tbody = document.getElementById('tablaDetallePedidosProducto');
                 if (tbody) {
                     if (pedidos.length === 0) {
@@ -354,7 +393,7 @@
 
         async function eliminarProducto(id) {
             if (!confirm('¿Estás seguro de eliminar este producto?')) return;
-            const res = await fetch(`${API}/productos/${id}`, { 
+            const res = await fetch(`${API}/productos/${id}`, {
                 method: 'DELETE',
                 headers: obtenerHeaders(),
                 credentials: 'include'
@@ -370,19 +409,26 @@
             const method = id ? 'PUT' : 'POST';
             const url = id ? `${API}/productos/${id}` : `${API}/productos`;
 
+            const formData = new FormData();
+            formData.append('nombre_producto', document.getElementById('prodNombre').value);
+            formData.append('id_categoria', parseInt(document.getElementById('prodCategoria').value));
+            formData.append('precio_base', parseFloat(document.getElementById('prodPrecio').value));
+            formData.append('descripcion', document.getElementById('prodDescripcion').value);
+
+            const inputImg = document.getElementById('prodImagen');
+            if (inputImg && inputImg.files && inputImg.files.length > 0) {
+                formData.append('imagen', inputImg.files[0]);
+            }
+
             const res = await fetch(url, {
                 method: method,
-                headers: obtenerHeaders(),
+                headers: obtenerHeaders(true),
                 credentials: 'include',
-                body: JSON.stringify({
-                    nombre_producto: document.getElementById('prodNombre').value,
-                    id_categoria: parseInt(document.getElementById('prodCategoria').value),
-                    precio_base: parseFloat(document.getElementById('prodPrecio').value),
-                    descripcion: document.getElementById('prodDescripcion').value
-                })
+                body: formData
             });
             const data = await res.json();
             if (!res.ok) { alert(data.error); throw new Error(data.error); }
+            actualizarPreviewImagen('');
             cargarProductosAdmin();
         });
 

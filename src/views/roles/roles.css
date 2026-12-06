@@ -1,0 +1,82 @@
+:root {
+    --durazno-suave: #FFBB94;
+    --coral-pastel: #FB9590;
+    --frambuesa: #DC586D;
+    --baya-intensa: #A33757;
+    --ciruela-vino: #852E4E;
+    --ciruela-oscuro: #4C1D3D;
+}
+
+body {
+    background: linear-gradient(155deg, var(--durazno-suave) 0%, #ffd5be 48%, var(--coral-pastel) 100%);
+    color: var(--ciruela-oscuro);
+    min-height: 100vh;
+}
+
+.titulo-seccion {
+    color: var(--ciruela-oscuro);
+}
+
+.card-admin-pasteleria {
+    background-color: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(163, 55, 87, 0.25);
+    border-radius: 18px;
+}
+
+.tabla-pasteleria thead th {
+    background: linear-gradient(90deg, var(--ciruela-oscuro) 0%, var(--ciruela-vino) 100%);
+    color: #ffffff;
+    border: none;
+}
+
+.badge-rol {
+    background-color: var(--baya-intensa) !important;
+    color: #ffffff;
+    font-weight: 600;
+    padding: 0.45em 0.85em;
+    border-radius: 999px;
+}
+
+.badge-estado-activo {
+    background-color: var(--baya-intensa) !important;
+    color: #ffffff;
+}
+
+.btn-nuevo-pasteleria,
+.btn-guardar-pasteleria {
+    background: linear-gradient(90deg, var(--baya-intensa) 0%, var(--frambuesa) 100%);
+    border: none;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.btn-nuevo-pasteleria:hover,
+.btn-guardar-pasteleria:hover {
+    background: linear-gradient(90deg, var(--ciruela-oscuro) 0%, var(--ciruela-vino) 100%);
+    color: #ffffff;
+}
+
+.modal-header-crear {
+    background: linear-gradient(90deg, var(--ciruela-oscuro) 0%, var(--baya-intensa) 100%);
+    color: #ffffff;
+}
+
+.modal-header-detalle {
+    background: linear-gradient(90deg, var(--ciruela-vino) 0%, var(--frambuesa) 100%);
+    color: #ffffff;
+}
+
+.modal-content {
+    background-color: #fff6f0;
+    color: var(--ciruela-oscuro);
+}
+
+.pagination .page-item.active .page-link {
+    background-color: var(--baya-intensa);
+    border-color: var(--baya-intensa);
+    color: #ffffff;
+}
+
+.pagination .page-link {
+    color: var(--ciruela-oscuro);
+}

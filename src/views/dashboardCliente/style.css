@@ -196,3 +196,69 @@ body {
     background: linear-gradient(90deg, var(--ciruela-oscuro) 0%, var(--ciruela-vino) 100%);
     color: #ffffff;
 }
+
+/* Modal de personalización con imagen de fondo y contenido encima */
+.modal-content-foto-fondo {
+    position: relative;
+    min-height: 410px;
+    border-radius: 18px;
+    overflow: hidden;
+    background-color: var(--ciruela-oscuro);
+    color: #ffffff;
+}
+
+.modal-bg-imagen {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+}
+
+.modal-overlay-oscuro {
+    position: relative;
+    z-index: 1;
+    min-height: 410px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: linear-gradient(
+        180deg,
+        rgba(76, 29, 61, 0.72) 0%,
+        rgba(25, 0, 25, 0.84) 55%,
+        rgba(25, 0, 25, 0.92) 100%
+    );
+}
+
+.modal-content-foto-fondo .modal-header {
+    background: transparent;
+    border-bottom: 1px solid rgba(255, 187, 148, 0.3);
+    color: #ffffff;
+}
+
+.modal-content-foto-fondo .modal-body {
+    color: #ffffff;
+}
+
+.modal-content-foto-fondo .topping-item {
+    background-color: rgba(255, 246, 240, 0.92);
+    color: var(--ciruela-oscuro);
+    border: 1px solid var(--durazno-suave);
+}
+
+.modal-content-foto-fondo .modal-footer {
+    background: transparent;
+    border-top: 1px solid rgba(255, 187, 148, 0.25);
+}
+
+.modal-content-foto-fondo .btn-cancelar-overlay {
+    background-color: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    color: #ffffff;
+}
+
+.modal-content-foto-fondo .btn-cancelar-overlay:hover {
+    background-color: rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+}

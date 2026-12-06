@@ -14,7 +14,7 @@
     <!-- Navbar Superior -->
     <nav class="navbar navbar-expand-lg navbar-pasteleria mb-3 shadow-sm">
         <div class="container">
-            <a class="navbar-brand fw-bold" href="#">🧁 Pastelería Artesanal</a>
+            <a class="navbar-brand fw-bold" href="#">🧁 Rose Pastelería</a>
             <div class="d-flex align-items-center">
                 <span id="nombreUsuarioLogueado" class="align-self-center me-3"></span>
                 <button class="btn btn-outline-light btn-sm" onclick="cerrarSesion()">Cerrar Sesión</button>
@@ -81,28 +81,34 @@
         </div>
     </div>
 
-    <!-- MODAL DE PERSONALIZACIÓN (TOPPINGS) -->
-    <div class="modal fade" id="modalPersonalizar" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-                <div class="modal-header modal-header-pasteleria">
-                    <h5 class="modal-title fw-bold" id="tituloModalProducto">Personalizar Producto</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <!-- Imagen promocional del producto seleccionado -->
-                    <div class="mb-3 text-center">
-                        <img id="imagenModalProducto" src="" alt="Vista del producto" class="img-producto-modal">
-                    </div>
+        <!-- MODAL DE PERSONALIZACIÓN (TOPPINGS SOBRE IMAGEN DEL PRODUCTO) -->
+        <div class="modal fade" id="modalPersonalizar" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content modal-content-foto-fondo border-0 shadow-lg">
+                    <!-- Imagen del producto de fondo -->
+                    <img id="imagenModalProducto" src="" alt="Vista del producto" class="modal-bg-imagen">
 
-                    <p class="fw-semibold small mb-2 texto-menu">Selecciona los toppings o adicionales que deseas incluir:</p>
-                    <div id="listaToppingsModal" class="mb-3">
-                        <p class="texto-secundario small">Cargando toppings...</p>
+                    <!-- Capa de contenido encima de la imagen -->
+                    <div class="modal-overlay-oscuro">
+                        <div class="modal-header">
+                            <h5 class="modal-title fw-bold" id="tituloModalProducto">Personalizar Producto</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+
+                        <div class="modal-body">
+                            <p class="fw-semibold small mb-2" style="color: var(--durazno-suave);">
+                                Selecciona los toppings o adicionales que deseas incluir:
+                            </p>
+                            <div id="listaToppingsModal" class="mb-2">
+                                <p class="small mb-0" style="color: #fff6f0;">Cargando toppings...</p>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-cancelar-overlay rounded-3" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="button" class="btn btn-accion-primaria rounded-3 px-4 fw-semibold" onclick="confirmarAgregadoConToppings()">Añadir al Carrito</button>
+                        </div>
                     </div>
-                </div>
-                <div class="modal-footer border-0 pt-0">
-                    <button type="button" class="btn btn-outline-secondary rounded-3" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="button" class="btn btn-accion-primaria rounded-3 px-4 fw-semibold" onclick="confirmarAgregadoConToppings()">Añadir al Carrito</button>
                 </div>
             </div>
         </div>

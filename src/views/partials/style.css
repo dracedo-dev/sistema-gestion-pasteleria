@@ -1,0 +1,63 @@
+:root {
+    --durazno-suave: #FFBB94;
+    --coral-pastel: #FB9590;
+    --frambuesa: #DC586D;
+    --baya-intensa: #A33757;
+    --ciruela-vino: #852E4E;
+    --ciruela-oscuro: #4C1D3D;
+}
+
+.navbar.navbar-admin-pasteleria {
+    background: linear-gradient(90deg, var(--ciruela-oscuro) 0%, var(--ciruela-vino) 100%) !important;
+    border-bottom: 2px solid var(--frambuesa);
+}
+
+.navbar-admin-pasteleria .navbar-brand {
+    color: var(--durazno-suave) !important;
+}
+
+.navbar-admin-pasteleria .navbar-brand:hover {
+    color: #ffffff !important;
+}
+
+.navbar-admin-pasteleria .nav-link {
+    color: #ffffff !important;
+    font-weight: 500;
+    border-radius: 8px;
+    padding: 0.45rem 0.75rem !important;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.navbar-admin-pasteleria .nav-link:hover,
+.navbar-admin-pasteleria .nav-link.active {
+    background-color: rgba(255, 187, 148, 0.22);
+    color: var(--durazno-suave) !important;
+}
+
+.navbar-admin-pasteleria .navbar-toggler {
+    border-color: rgba(255, 187, 148, 0.55);
+}
+
+.btn-menu-cliente-nav {
+    border: 1px solid var(--durazno-suave) !important;
+    color: var(--durazno-suave) !important;
+    background-color: transparent;
+    font-weight: 600;
+}
+
+.btn-menu-cliente-nav:hover {
+    background-color: var(--durazno-suave) !important;
+    color: var(--ciruela-oscuro) !important;
+}
+
+.btn-cerrar-sesion-nav {
+    background-color: var(--frambuesa) !important;
+    border: none !important;
+    color: #ffffff !important;
+    font-weight: 600;
+}
+
+.btn-cerrar-sesion-nav:hover {
+    background-color: var(--baya-intensa) !important;
+    color: #ffffff !important;
+}
