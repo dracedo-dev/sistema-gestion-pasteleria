@@ -25,14 +25,45 @@
 
         <!-- SECCIÓN PRODUCTOS -->
         <div class="card card-admin-pasteleria shadow p-4 mb-4">
-            <div class="row mb-3 g-2">
-                <div class="col-md-8">
+            <div class="row mb-3 g-2 align-items-center">
+                <div class="col-md-6">
                     <input type="text" id="searchProductoAdmin" class="form-control" placeholder="Buscar por nombre o descripción...">
                 </div>
-                <div class="col-md-4 text-end" id="contenedorBtnNuevo">
+                <div class="col-md-3">
+                    <button class="btn btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-2" type="button" data-bs-toggle="collapse" data-bs-target="#panelFiltrosProductos" aria-expanded="false" aria-controls="panelFiltrosProductos">
+                        <span>⚙️ Filtros</span>
+                        <span class="badge rounded-pill d-none" id="badgeFiltrosProductos" style="background-color: var(--baya-intensa, #A33757); color: #fff;">0</span>
+                    </button>
+                </div>
+                <div class="col-md-3 text-end" id="contenedorBtnNuevo">
                     <button class="btn btn-nuevo-pasteleria w-100" onclick="abrirModalProducto()">+ Nuevo Producto</button>
                 </div>
             </div>
+
+            <div class="collapse mb-3" id="panelFiltrosProductos">
+                <div class="border rounded-3 p-3 bg-light">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small mb-1">Categoría</label>
+                            <select id="filtroCategoriaProducto" class="form-select">
+                                <option value="">Todas las categorías</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small mb-1">Precio Base ($)</label>
+                            <div class="input-group">
+                                <input type="number" step="0.01" min="0" id="filtroPrecioMinProd" class="form-control" placeholder="Mín">
+                                <input type="number" step="0.01" min="0" id="filtroPrecioMaxProd" class="form-control" placeholder="Máx">
+                            </div>
+                        </div>
+                        <div class="col-12 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <small id="contadorProductosFiltrados" class="text-muted">Mostrando productos...</small>
+                            <button type="button" id="btnLimpiarFiltrosProductos" class="btn btn-outline-secondary btn-sm">Limpiar filtros</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="table-responsive">
                 <table class="table table-hover align-middle tabla-pasteleria mb-0">
                     <thead>
@@ -242,6 +273,23 @@
         let paginaActualProd = 1;
         const porPaginaProd = 5;
         let listaProductosCache = [];
+        let listaProductosFiltrados = [];
+
+        async function cargarCategoriasFiltroProductos() {
+            try {
+                const res = await fetch(`${API}/categorias`, {
+                    headers: obtenerHeaders(),
+                    credentials: 'include'
+                });
+                const categorias = await res.json();
+                const selectFiltro = document.getElementById('filtroCategoriaProducto');
+                if (!selectFiltro) return;
+                const valorPrevio = selectFiltro.value;
+                selectFiltro.innerHTML = `<option value="">Todas las categorías</option>` +
+                    categorias.map(c => `<option value="${c.id_categoria}">${c.nombre_categoria}</option>`).join('');
+                selectFiltro.value = valorPrevio;
+            } catch (err) { console.error("Error al cargar categorías para filtro:", err); }
+        }
 
         async function cargarCategoriasActivasEnSelect() {
             try {
@@ -266,23 +314,69 @@
             abrirModal('modalProducto');
         }
 
+        function actualizarBadgeFiltrosProductos() {
+            const badge = document.getElementById('badgeFiltrosProductos');
+            if (!badge) return;
+            const activos = ['filtroCategoriaProducto', 'filtroPrecioMinProd', 'filtroPrecioMaxProd']
+                .filter(id => (document.getElementById(id)?.value || '').trim() !== '').length;
+            if (activos > 0) {
+                badge.textContent = activos;
+                badge.classList.remove('d-none');
+            } else {
+                badge.classList.add('d-none');
+            }
+        }
+
+        function aplicarFiltrosProductos(reiniciarPagina = true) {
+            const texto = (document.getElementById('searchProductoAdmin')?.value || '').toLowerCase().trim();
+            const catId = (document.getElementById('filtroCategoriaProducto')?.value || '').trim();
+            const minRaw = document.getElementById('filtroPrecioMinProd')?.value;
+            const maxRaw = document.getElementById('filtroPrecioMaxProd')?.value;
+
+            const precioMin = minRaw !== '' && minRaw !== undefined ? parseFloat(minRaw) : null;
+            const precioMax = maxRaw !== '' && maxRaw !== undefined ? parseFloat(maxRaw) : null;
+
+            listaProductosFiltrados = listaProductosCache.filter(p => {
+                const coincideTexto =
+                    !texto ||
+                    (p.nombre_producto || '').toLowerCase().includes(texto) ||
+                    (p.descripcion || '').toLowerCase().includes(texto);
+                if (!coincideTexto) return false;
+
+                if (catId && String(p.id_categoria) !== catId) return false;
+
+                const precio = parseFloat(p.precio_base || 0);
+                if (precioMin !== null && !Number.isNaN(precioMin) && precio < precioMin) return false;
+                if (precioMax !== null && !Number.isNaN(precioMax) && precio > precioMax) return false;
+
+                return true;
+            });
+
+            if (reiniciarPagina) paginaActualProd = 1;
+            actualizarBadgeFiltrosProductos();
+            renderizarTablaProductos();
+        }
+
         const cargarProductosAdmin = async () => {
             try {
-                const searchEl = document.getElementById('searchProductoAdmin');
-                const q = searchEl ? searchEl.value : '';
-                const res = await fetch(`${API}/productos?q=${encodeURIComponent(q)}`, {
+                const res = await fetch(`${API}/productos`, {
                     headers: obtenerHeaders(),
                     credentials: 'include'
                 });
                 listaProductosCache = await res.json();
-                renderizarTablaProductos();
+                aplicarFiltrosProductos(false);
             } catch (err) { console.error(err); }
         };
 
         const renderizarTablaProductos = () => {
+            const contadorEl = document.getElementById('contadorProductosFiltrados');
+            if (contadorEl) {
+                contadorEl.textContent = `Mostrando ${listaProductosFiltrados.length} de ${listaProductosCache.length} productos`;
+            }
+
             const inicio = (paginaActualProd - 1) * porPaginaProd;
             const fin = inicio + porPaginaProd;
-            const datosPagina = listaProductosCache.slice(inicio, fin);
+            const datosPagina = listaProductosFiltrados.slice(inicio, fin);
 
             const tbody = document.getElementById('tablaProductosAdmin');
             if (!tbody) return;
@@ -333,7 +427,7 @@
         };
 
         const renderizarPaginacionProductos = () => {
-            const totalPaginas = Math.ceil(listaProductosCache.length / porPaginaProd);
+            const totalPaginas = Math.ceil(listaProductosFiltrados.length / porPaginaProd);
             const pagUl = document.getElementById('paginationProductos');
             if (!pagUl) return;
             if (totalPaginas <= 1) { pagUl.innerHTML = ''; return; }
@@ -392,7 +486,7 @@
             } catch (err) { console.error(err); }
         }
 
-                async function eliminarProducto(id) {
+        async function eliminarProducto(id) {
             const confirmado = await confirmarAccion(
                 '¿Estás seguro de eliminar este producto?',
                 'Eliminar producto'
@@ -418,7 +512,18 @@
             }
         }
 
-        bindEvent('searchProductoAdmin', 'input', () => { paginaActualProd = 1; cargarProductosAdmin(); });
+        ['searchProductoAdmin', 'filtroCategoriaProducto', 'filtroPrecioMinProd', 'filtroPrecioMaxProd'].forEach(id => {
+            bindEvent(id, 'input', () => aplicarFiltrosProductos(true));
+            bindEvent(id, 'change', () => aplicarFiltrosProductos(true));
+        });
+
+        bindEvent('btnLimpiarFiltrosProductos', 'click', () => {
+            ['searchProductoAdmin', 'filtroCategoriaProducto', 'filtroPrecioMinProd', 'filtroPrecioMaxProd'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            aplicarFiltrosProductos(true);
+        });
 
         bindSubmit('formProducto', 'modalProducto', async () => {
             const id = document.getElementById('prodId').value;
@@ -456,7 +561,9 @@
         });
 
         // Carga inicial
+        cargarCategoriasFiltroProductos();
         cargarProductosAdmin();
+
     </script>
 </body>
 </html>

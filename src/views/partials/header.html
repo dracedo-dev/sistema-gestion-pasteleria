@@ -27,6 +27,36 @@
         font-weight: 600;
     }
 
+    /* Alerta de stock mínimo en Insumos */
+    .header-admin-rose .nav-link.nav-link-alerta-stock {
+        background-color: #dc3545 !important;
+        color: #ffffff !important;
+        font-weight: 700 !important;
+        box-shadow: 0 0 0 2px rgba(255, 187, 148, 0.75);
+        animation: pulsoAlertaStock 1.8s infinite;
+    }
+
+    .header-admin-rose .nav-link.nav-link-alerta-stock:hover {
+        background-color: #bb2d3b !important;
+        color: #ffffff !important;
+    }
+
+    .badge-alerta-insumos {
+        background-color: #FFBB94;
+        color: #4C1D3D;
+        font-weight: 800;
+        font-size: 0.75rem;
+        padding: 0.15rem 0.45rem;
+        border-radius: 999px;
+        margin-left: 6px;
+        vertical-align: middle;
+    }
+
+    @keyframes pulsoAlertaStock {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.75); }
+        50% { box-shadow: 0 0 0 6px rgba(220, 53, 69, 0); }
+    }
+
     .header-admin-rose .btn-header-cliente {
         background-color: #FFBB94 !important;
         color: #4C1D3D !important;
@@ -70,7 +100,11 @@
                 <li class="nav-item" data-roles="administrador"><a class="nav-link" href="/roles/index.html">Roles</a></li>
                 <li class="nav-item" data-roles="administrador"><a class="nav-link" href="/usuarios/index.html">Usuarios</a></li>
                 <li class="nav-item" data-roles="administrador,marketing,control de stock"><a class="nav-link" href="/categorias/index.html">Categorías</a></li>
-                <li class="nav-item" data-roles="administrador,control de stock"><a class="nav-link" href="/insumos/index.html">Insumos</a></li>
+                <li class="nav-item" data-roles="administrador,control de stock">
+                    <a class="nav-link" id="navLinkInsumosHeader" href="/insumos/index.html">
+                        Insumos<span id="badgeAlertaInsumosHeader" class="badge-alerta-insumos d-none" title="Hay insumos en o por debajo del stock mínimo">!</span>
+                    </a>
+                </li>
                 <li class="nav-item" data-roles="administrador,produccion"><a class="nav-link" href="/clientes/index.html">Clientes</a></li>
                 <li class="nav-item" data-roles="administrador,marketing,control de stock,produccion"><a class="nav-link" href="/productos/index.html">Productos</a></li>
                 <li class="nav-item" data-roles="administrador,control de stock,produccion"><a class="nav-link" href="/recetas/index.html">Recetas</a></li>
@@ -83,15 +117,3 @@
         </div>
     </div>
 </nav>
-
-<script>
-    (function marcarEnlaceActivoHeader() {
-        const rutaActual = window.location.pathname;
-        document.querySelectorAll('.header-admin-rose .nav-link').forEach(link => {
-            const href = link.getAttribute('href');
-            if (href && rutaActual.endsWith(href)) {
-                link.classList.add('active');
-            }
-        });
-    })();
-</script>

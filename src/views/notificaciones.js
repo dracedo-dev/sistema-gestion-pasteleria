@@ -202,4 +202,68 @@
             textarea.focus();
         });
     };
+
+        window.actualizarAlertaStockHeader = async function () {
+        try {
+            const linkInsumos = document.getElementById('navLinkInsumosHeader');
+            const badge = document.getElementById('badgeAlertaInsumosHeader');
+            if (!linkInsumos || !badge) return;
+
+            // Marcar enlace activo también aquí ya que innerHTML no ejecuta <script>
+            const rutaActual = window.location.pathname;
+            document.querySelectorAll('.header-admin-rose .nav-link').forEach((link) => {
+                const href = link.getAttribute('href');
+                if (href && rutaActual.endsWith(href)) {
+                    link.classList.add('active');
+                }
+            });
+
+            const token = localStorage.getItem('token');
+            const res = await fetch('/api/insumos', {
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+                },
+                credentials: 'include'
+            });
+            if (!res.ok) return;
+
+            const insumos = await res.json();
+            const criticos = Array.isArray(insumos)
+                ? insumos.filter((i) => parseFloat(i.stock_actual) <= parseFloat(i.stock_minimo))
+                : [];
+
+            if (criticos.length > 0) {
+                linkInsumos.classList.add('nav-link-alerta-stock');
+                badge.textContent = `! (${criticos.length})`;
+                badge.title = `¡Atención! ${criticos.length} insumo(s) en o por debajo del stock mínimo`;
+                badge.classList.remove('d-none');
+            } else {
+                linkInsumos.classList.remove('nav-link-alerta-stock');
+                badge.classList.add('d-none');
+            }
+        } catch (err) {
+            console.error('Error al verificar stock crítico en el header:', err);
+        }
+    };
+
+    // Observa cuando se inyecta el header compartido en cualquier página admin
+    document.addEventListener('DOMContentLoaded', () => {
+        const headerContainer = document.getElementById('header-container');
+        if (!headerContainer) return;
+
+        if (headerContainer.querySelector('#navLinkInsumosHeader')) {
+            window.actualizarAlertaStockHeader();
+            return;
+        }
+
+        const observer = new MutationObserver(() => {
+            if (headerContainer.querySelector('#navLinkInsumosHeader')) {
+                observer.disconnect();
+                window.actualizarAlertaStockHeader();
+            }
+        });
+        observer.observe(headerContainer, { childList: true, subtree: true });
+    });
+
 })();

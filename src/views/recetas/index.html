@@ -25,11 +25,37 @@
 
         <!-- SECCIÓN RECETAS -->
         <div class="card card-admin-pasteleria shadow p-4 mb-4">
-            <div class="row mb-3">
-                <div class="col-md-12">
+            <div class="row mb-3 g-2 align-items-center">
+                <div class="col-md-9">
                     <input type="text" id="searchReceta" class="form-control" placeholder="Buscar producto para gestionar su receta...">
                 </div>
+                <div class="col-md-3">
+                    <button class="btn btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-2" type="button" data-bs-toggle="collapse" data-bs-target="#panelFiltrosRecetas" aria-expanded="false" aria-controls="panelFiltrosRecetas">
+                        <span>⚙️ Filtros</span>
+                        <span class="badge rounded-pill d-none" id="badgeFiltrosRecetas" style="background-color: var(--baya-intensa, #A33757); color: #fff;">0</span>
+                    </button>
+                </div>
             </div>
+
+            <div class="collapse mb-3" id="panelFiltrosRecetas">
+                <div class="border rounded-3 p-3 bg-light">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small mb-1">Estado del Producto / Receta</label>
+                            <select id="filtroEstadoReceta" class="form-select">
+                                <option value="">Todos los estados</option>
+                                <option value="activo">Activas</option>
+                                <option value="inactivo">Inactivas</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <small id="contadorRecetasFiltradas" class="text-muted">Mostrando recetas...</small>
+                            <button type="button" id="btnLimpiarFiltrosRecetas" class="btn btn-outline-secondary btn-sm">Limpiar filtros</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="table-responsive">
                 <table class="table table-hover align-middle tabla-pasteleria mb-0">
                     <thead>
@@ -182,25 +208,64 @@
         let paginaActualRec = 1;
         const porPaginaRec = 5;
         let listaProductosRecetasCache = [];
+        let listaProductosRecetasFiltrados = [];
         let productoActualId = null;
+
+        function actualizarBadgeFiltrosRecetas() {
+            const badge = document.getElementById('badgeFiltrosRecetas');
+            if (!badge) return;
+            const estado = (document.getElementById('filtroEstadoReceta')?.value || '').trim();
+            if (estado !== '') {
+                badge.textContent = '1';
+                badge.classList.remove('d-none');
+            } else {
+                badge.classList.add('d-none');
+            }
+        }
+
+        function aplicarFiltrosRecetas(reiniciarPagina = true) {
+            const texto = (document.getElementById('searchReceta')?.value || '').toLowerCase().trim();
+            const estado = (document.getElementById('filtroEstadoReceta')?.value || '').trim();
+
+            listaProductosRecetasFiltrados = listaProductosRecetasCache.filter(p => {
+                const coincideTexto =
+                    !texto ||
+                    (p.nombre_producto || '').toLowerCase().includes(texto) ||
+                    (p.nombre_categoria || '').toLowerCase().includes(texto);
+                if (!coincideTexto) return false;
+
+                const estaActivo = p.estado_efectivo !== false;
+                if (estado === 'activo' && !estaActivo) return false;
+                if (estado === 'inactivo' && estaActivo) return false;
+
+                return true;
+            });
+
+            if (reiniciarPagina) paginaActualRec = 1;
+            actualizarBadgeFiltrosRecetas();
+            renderizarTablaRecetasProductos();
+        }
 
         const cargarRecetasProductos = async () => {
             try {
-                const searchEl = document.getElementById('searchReceta');
-                const q = searchEl ? searchEl.value : '';
-                const res = await fetch(`${API}/productos?q=${encodeURIComponent(q)}`, {
+                const res = await fetch(`${API}/productos`, {
                     headers: obtenerHeaders(),
                     credentials: 'include'
                 });
                 listaProductosRecetasCache = await res.json();
-                renderizarTablaRecetasProductos();
+                aplicarFiltrosRecetas(false);
             } catch (err) { console.error(err); }
         };
 
         const renderizarTablaRecetasProductos = () => {
+            const contadorEl = document.getElementById('contadorRecetasFiltradas');
+            if (contadorEl) {
+                contadorEl.textContent = `Mostrando ${listaProductosRecetasFiltrados.length} de ${listaProductosRecetasCache.length} productos`;
+            }
+
             const inicio = (paginaActualRec - 1) * porPaginaRec;
             const fin = inicio + porPaginaRec;
-            const datosPagina = listaProductosRecetasCache.slice(inicio, fin);
+            const datosPagina = listaProductosRecetasFiltrados.slice(inicio, fin);
 
             const tbody = document.getElementById('tablaRecetasProductos');
             if (!tbody) return;
@@ -238,7 +303,7 @@
         };
 
         const renderizarPaginacionRecetasProductos = () => {
-            const totalPaginas = Math.ceil(listaProductosRecetasCache.length / porPaginaRec);
+            const totalPaginas = Math.ceil(listaProductosRecetasFiltrados.length / porPaginaRec);
             const pagUl = document.getElementById('paginationRecetas');
             if (!pagUl) return;
             if (totalPaginas <= 1) { pagUl.innerHTML = ''; return; }
@@ -368,6 +433,16 @@
                 mostrarNotificacion('Error de conexión al quitar el insumo.', 'error');
             }
         }
+
+        bindEvent('searchReceta', 'input', () => aplicarFiltrosRecetas(true));
+        bindEvent('filtroEstadoReceta', 'change', () => aplicarFiltrosRecetas(true));
+        bindEvent('btnLimpiarFiltrosRecetas', 'click', () => {
+            const s = document.getElementById('searchReceta');
+            const f = document.getElementById('filtroEstadoReceta');
+            if (s) s.value = '';
+            if (f) f.value = '';
+            aplicarFiltrosRecetas(true);
+        });
 
         // Carga inicial
         cargarRecetasProductos();

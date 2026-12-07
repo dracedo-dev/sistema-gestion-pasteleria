@@ -25,14 +25,54 @@
 
         <!-- SECCIÓN INSUMOS -->
         <div class="card card-admin-pasteleria shadow p-4 mb-4">
-            <div class="row mb-3 g-2">
-                <div class="col-md-8">
+            <div class="row mb-3 g-2 align-items-center">
+                <div class="col-md-6">
                     <input type="text" id="searchInsumo" class="form-control" placeholder="Buscar por ID, nombre o unidad de medida...">
                 </div>
-                <div class="col-md-4 text-end">
+                <div class="col-md-3">
+                    <button class="btn btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-2" type="button" data-bs-toggle="collapse" data-bs-target="#panelFiltrosInsumos" aria-expanded="false" aria-controls="panelFiltrosInsumos">
+                        <span>⚙️ Filtros</span>
+                        <span class="badge rounded-pill d-none" id="badgeFiltrosInsumos" style="background-color: var(--baya-intensa, #A33757); color: #fff;">0</span>
+                    </button>
+                </div>
+                <div class="col-md-3 text-end">
                     <button class="btn btn-nuevo-pasteleria w-100" onclick="abrirModalInsumo()">+ Nuevo Insumo</button>
                 </div>
             </div>
+
+            <div class="collapse mb-3" id="panelFiltrosInsumos">
+                <div class="border rounded-3 p-3 bg-light">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small mb-1">Tipo</label>
+                            <select id="filtroTipoInsumo" class="form-select">
+                                <option value="">Todos (Insumos y Toppings)</option>
+                                <option value="insumo">Solo Insumos</option>
+                                <option value="topping">Solo Toppings</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small mb-1">Unidad de Medida</label>
+                            <select id="filtroUnidadInsumo" class="form-select">
+                                <option value="">Todas las unidades</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small mb-1">Estado de Stock</label>
+                            <select id="filtroEstadoStockInsumo" class="form-select">
+                                <option value="">Todos</option>
+                                <option value="bajo">Stock bajo / Faltante (≤ mínimo)</option>
+                                <option value="ok">Stock normal (> mínimo)</option>
+                            </select>
+                        </div>
+                        <div class="col-12 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <small id="contadorInsumosFiltrados" class="text-muted">Mostrando insumos...</small>
+                            <button type="button" id="btnLimpiarFiltrosInsumos" class="btn btn-outline-secondary btn-sm">Limpiar filtros</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="table-responsive">
                 <table class="table table-hover align-middle tabla-pasteleria mb-0">
                     <thead>
@@ -194,6 +234,7 @@
         let paginaActualIns = 1;
         const porPaginaIns = 5;
         let listaInsumosCache = [];
+        let listaInsumosFiltrados = [];
 
         function abrirModalInsumo() {
             document.getElementById('formInsumo').reset();
@@ -203,23 +244,89 @@
             abrirModal('modalInsumo');
         }
 
+        function poblarUnidadesFiltroInsumos() {
+            const select = document.getElementById('filtroUnidadInsumo');
+            if (!select) return;
+            const valorPrevio = select.value;
+            const unidades = [...new Set(
+                listaInsumosCache
+                    .map(i => (i.unidad_medida || '').trim())
+                    .filter(Boolean)
+            )].sort((a, b) => a.localeCompare(b));
+
+            select.innerHTML = `<option value="">Todas las unidades</option>` +
+                unidades.map(u => `<option value="${u.toLowerCase()}">${u}</option>`).join('');
+            select.value = valorPrevio;
+        }
+
+        function actualizarBadgeFiltrosInsumos() {
+            const badge = document.getElementById('badgeFiltrosInsumos');
+            if (!badge) return;
+            const activos = ['filtroTipoInsumo', 'filtroUnidadInsumo', 'filtroEstadoStockInsumo']
+                .filter(id => (document.getElementById(id)?.value || '').trim() !== '').length;
+            if (activos > 0) {
+                badge.textContent = activos;
+                badge.classList.remove('d-none');
+            } else {
+                badge.classList.add('d-none');
+            }
+        }
+
+        function aplicarFiltrosInsumos(reiniciarPagina = true) {
+            const texto = (document.getElementById('searchInsumo')?.value || '').toLowerCase().trim();
+            const tipo = (document.getElementById('filtroTipoInsumo')?.value || '').trim();
+            const unidad = (document.getElementById('filtroUnidadInsumo')?.value || '').toLowerCase().trim();
+            const estadoStock = (document.getElementById('filtroEstadoStockInsumo')?.value || '').trim();
+
+            listaInsumosFiltrados = listaInsumosCache.filter(i => {
+                const coincideTexto =
+                    !texto ||
+                    String(i.id_insumo).includes(texto) ||
+                    (i.nombre_insumo || '').toLowerCase().includes(texto) ||
+                    (i.unidad_medida || '').toLowerCase().includes(texto);
+                if (!coincideTexto) return false;
+
+                if (tipo === 'topping' && !i.es_topping) return false;
+                if (tipo === 'insumo' && Boolean(i.es_topping)) return false;
+
+                if (unidad && (i.unidad_medida || '').toLowerCase().trim() !== unidad) return false;
+
+                const stockBajo = parseFloat(i.stock_actual) <= parseFloat(i.stock_minimo);
+                if (estadoStock === 'bajo' && !stockBajo) return false;
+                if (estadoStock === 'ok' && stockBajo) return false;
+
+                return true;
+            });
+
+            if (reiniciarPagina) paginaActualIns = 1;
+            actualizarBadgeFiltrosInsumos();
+            renderizarTablaInsumos();
+        }
+
         const cargarInsumos = async () => {
             try {
-                const searchEl = document.getElementById('searchInsumo');
-                const q = searchEl ? searchEl.value : '';
-                const res = await fetch(`${API}/insumos?q=${encodeURIComponent(q)}`, {
+                const res = await fetch(`${API}/insumos`, {
                     headers: obtenerHeaders(),
                     credentials: 'include'
                 });
                 listaInsumosCache = await res.json();
-                renderizarTablaInsumos();
+                poblarUnidadesFiltroInsumos();
+                aplicarFiltrosInsumos(false);
+                if (typeof actualizarAlertaStockHeader === 'function') {
+                    actualizarAlertaStockHeader();
+                }
             } catch (err) { console.error(err); }
         };
 
         const renderizarTablaInsumos = () => {
+            const contadorEl = document.getElementById('contadorInsumosFiltrados');
+            if (contadorEl) {
+                contadorEl.textContent = `Mostrando ${listaInsumosFiltrados.length} de ${listaInsumosCache.length} insumos`;
+            }
+
             const inicio = (paginaActualIns - 1) * porPaginaIns;
             const fin = inicio + porPaginaIns;
-            const datosPagina = listaInsumosCache.slice(inicio, fin);
+            const datosPagina = listaInsumosFiltrados.slice(inicio, fin);
 
             const tbody = document.getElementById('tablaInsumos');
             if (!tbody) return;
@@ -260,7 +367,7 @@
         };
 
         const renderizarPaginacionInsumos = () => {
-            const totalPaginas = Math.ceil(listaInsumosCache.length / porPaginaIns);
+            const totalPaginas = Math.ceil(listaInsumosFiltrados.length / porPaginaIns);
             const pagUl = document.getElementById('paginationInsumos');
             if (!pagUl) return;
             if (totalPaginas <= 1) { pagUl.innerHTML = ''; return; }
@@ -302,21 +409,29 @@
                 });
                 const data = await res.json();
                 if (!res.ok) {
-                    mostrarNotificacion(
-                        data.error || 'No se pudo eliminar el insumo.',
-                        'error'
-                    );
+                    mostrarNotificacion(data.error || 'No se pudo eliminar el insumo.', 'error');
                     return;
                 }
                 mostrarNotificacion('Insumo eliminado correctamente.', 'exito');
-                cargarInsumos();
+                await cargarInsumos();
             } catch (err) {
                 console.error('Error al eliminar insumo:', err);
                 mostrarNotificacion('Error de conexión al eliminar el insumo.', 'error');
             }
         }
 
-        bindEvent('searchInsumo', 'input', () => { paginaActualIns = 1; cargarInsumos(); });
+        ['searchInsumo', 'filtroTipoInsumo', 'filtroUnidadInsumo', 'filtroEstadoStockInsumo'].forEach(id => {
+            bindEvent(id, 'input', () => aplicarFiltrosInsumos(true));
+            bindEvent(id, 'change', () => aplicarFiltrosInsumos(true));
+        });
+
+        bindEvent('btnLimpiarFiltrosInsumos', 'click', () => {
+            ['searchInsumo', 'filtroTipoInsumo', 'filtroUnidadInsumo', 'filtroEstadoStockInsumo'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            aplicarFiltrosInsumos(true);
+        });
 
         bindSubmit('formInsumo', 'modalInsumo', async () => {
             const id = document.getElementById('insumoId').value;
@@ -345,6 +460,7 @@
                 id ? 'Insumo actualizado con éxito.' : 'Insumo registrado con éxito.',
                 'exito'
             );
+            await cargarInsumos();
         });
 
         // Carga inicial
