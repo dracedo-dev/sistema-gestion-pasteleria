@@ -252,8 +252,9 @@
             }
 
             tbody.innerHTML = datosPagina.map(c => {
-                const pedidosCompletados = c.pedidos_completados || 0;
-                const tieneDescuentoPendiente = (pedidosCompletados > 0 && pedidosCompletados % 4 === 3);
+                const pedidosCompletados = Number(c.pedidos_completados || 0);
+                const numeroProximoPedido = pedidosCompletados + 1;
+                const tieneDescuentoPendiente = (numeroProximoPedido >= 3 && numeroProximoPedido % 3 === 0);
 
                 return `
                     <tr>

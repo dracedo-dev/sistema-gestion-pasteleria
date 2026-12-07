@@ -81,33 +81,32 @@
         </div>
     </div>
 
-        <!-- MODAL DE PERSONALIZACIÓN (TOPPINGS SOBRE IMAGEN DEL PRODUCTO) -->
-        <div class="modal fade" id="modalPersonalizar" tabindex="-1">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content modal-content-foto-fondo border-0 shadow-lg">
-                    <!-- Imagen del producto de fondo -->
-                    <img id="imagenModalProducto" src="" alt="Vista del producto" class="modal-bg-imagen">
+    <!-- MODAL DE PERSONALIZACIÓN (TOPPINGS SOBRE IMAGEN DEL PRODUCTO) -->
+    <div class="modal fade" id="modalPersonalizar" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-content-foto-fondo border-0 shadow-lg">
+                <!-- Imagen del producto de fondo -->
+                <img id="imagenModalProducto" src="" alt="Vista del producto" class="modal-bg-imagen">
 
-                    <!-- Capa de contenido encima de la imagen -->
-                    <div class="modal-overlay-oscuro">
-                        <div class="modal-header">
-                            <h5 class="modal-title fw-bold" id="tituloModalProducto">Personalizar Producto</h5>
-                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                        </div>
+                <!-- Capa de contenido encima de la imagen -->
+                <div class="modal-overlay-oscuro">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold" id="tituloModalProducto">Personalizar Producto</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
 
-                        <div class="modal-body">
-                            <p class="fw-semibold small mb-2" style="color: var(--durazno-suave);">
-                                Selecciona los toppings o adicionales que deseas incluir:
-                            </p>
-                            <div id="listaToppingsModal" class="mb-2">
-                                <p class="small mb-0" style="color: #fff6f0;">Cargando toppings...</p>
-                            </div>
+                    <div class="modal-body">
+                        <p class="fw-semibold small mb-2" style="color: var(--durazno-suave);">
+                            Selecciona los toppings o adicionales que deseas incluir:
+                        </p>
+                        <div id="listaToppingsModal" class="mb-2">
+                            <p class="small mb-0" style="color: #fff6f0;">Cargando toppings...</p>
                         </div>
+                    </div>
 
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-cancelar-overlay rounded-3" data-bs-dismiss="modal">Cancelar</button>
-                            <button type="button" class="btn btn-accion-primaria rounded-3 px-4 fw-semibold" onclick="confirmarAgregadoConToppings()">Añadir al Carrito</button>
-                        </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-cancelar-overlay rounded-3" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-accion-primaria rounded-3 px-4 fw-semibold" onclick="confirmarAgregadoConToppings()">Añadir al Carrito</button>
                     </div>
                 </div>
             </div>
@@ -116,7 +115,7 @@
 
     <!-- Bootstrap JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    
+    <script src="../notificaciones.js"></script>
     <script>
         const API = 'http://localhost:3000/api';
         const IMAGEN_FALLBACK = 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=800&q=80';
@@ -128,6 +127,19 @@
         const usuarioGuardado = JSON.parse(localStorage.getItem('usuarioLogueado'));
         if (usuarioGuardado && usuarioGuardado.nombre_completo) {
             document.getElementById('nombreUsuarioLogueado').innerText = `Hola, ${usuarioGuardado.nombre_completo}`;
+        }
+
+        function notificar(mensaje, tipo = 'info') {
+            if (typeof mostrarNotificacion === 'function') {
+                mostrarNotificacion(mensaje, tipo);
+            } else {
+                alert(mensaje);
+            }
+        }
+
+        function obtenerHeadersAuth() {
+            const token = localStorage.getItem('token');
+            return token ? { 'Authorization': `Bearer ${token}` } : {};
         }
 
         const MAPA_IMAGENES_LOCALES = {
@@ -158,9 +170,9 @@
             return IMAGEN_FALLBACK;
         }
 
-
         function cerrarSesion() {
             localStorage.removeItem('usuarioLogueado');
+            localStorage.removeItem('token');
             localStorage.removeItem('carrito');
             window.location.href = '../login.html';
         }
@@ -168,16 +180,25 @@
         async function verificarDescuentoCliente() {
             if (!usuarioGuardado || !usuarioGuardado.id_cliente) return;
             try {
-                const res = await fetch(`${API}/clientes`);
+                const res = await fetch(`${API}/clientes`, {
+                    headers: obtenerHeadersAuth(),
+                    credentials: 'include'
+                });
                 const clientes = await res.json();
-                const clienteActual = clientes.find(c => c.id_cliente === usuarioGuardado.id_cliente);
+                const clienteActual = Array.isArray(clientes)
+                    ? clientes.find(c => Number(c.id_cliente) === Number(usuarioGuardado.id_cliente))
+                    : null;
                 
                 if (clienteActual) {
-                    const completados = clienteActual.pedidos_completados || 0;
-                    if (completados > 0 && completados % 4 === 3) {
+                    const completados = Number(clienteActual.pedidos_completados || 0);
+                    const numeroProximoPedido = completados + 1;
+                    if (numeroProximoPedido >= 3 && numeroProximoPedido % 3 === 0) {
                         tieneDescuentoFrecuencia = true;
                         mostrarBannerDescuento();
+                    } else {
+                        tieneDescuentoFrecuencia = false;
                     }
+                    renderizarCarrito();
                 }
             } catch (err) {
                 console.error('Error al verificar descuento del cliente:', err);
@@ -186,7 +207,9 @@
 
         function mostrarBannerDescuento() {
             const contenedorPrincipal = document.querySelector('.container.my-4');
+            if (!contenedorPrincipal || document.getElementById('bannerDescuentoFrecuencia')) return;
             const banner = document.createElement('div');
+            banner.id = 'bannerDescuentoFrecuencia';
             banner.className = 'alert alert-dismissible fade show shadow-sm mb-4 alerta-frecuencia';
             banner.innerHTML = `
                 <strong>🎉 ¡Felicitaciones!</strong> Has alcanzado los pedidos requeridos. <strong>¡Tu próximo pedido tiene un 15% de descuento automático</strong> por cliente frecuente!
@@ -236,6 +259,7 @@
                 }).join('');
             } catch (err) {
                 console.error('Error al cargar catálogo:', err);
+                notificar('No se pudo cargar el catálogo de productos.', 'error');
             }
         }
 
@@ -275,6 +299,7 @@
                 `).join('');
             } catch (err) {
                 console.error('Error al cargar toppings:', err);
+                notificar('No se pudieron cargar los toppings disponibles.', 'error');
             }
         }
 
@@ -308,7 +333,7 @@
             const modal = bootstrap.Modal.getInstance(modalEl);
             if (modal) modal.hide();
 
-            alert('¡Producto agregado al carrito!');
+            notificar(`"${itemCarrito.nombre_producto}" agregado al carrito.`, 'exito');
         }
 
         function cambiarCantidad(id_producto, delta) {
@@ -406,7 +431,7 @@
 
         function irAlCheckout() {
             if (carrito.length === 0) {
-                alert('Tu carrito está vacío.');
+                notificar('Tu carrito está vacío.', 'advertencia');
                 return;
             }
             pasoActual = 'pago';
@@ -453,9 +478,9 @@
                     </div>
 
                     <div id="seccionComprobante" class="mb-3">
-                        <label class="form-label fw-bold small">Adjuntar Comprobante de Pago:</label>
-                        <input class="form-control form-control-sm" type="file" id="inputComprobante" accept="image/*,.pdf">
-                        <small class="texto-secundario" style="font-size: 0.75rem;">Sube captura de pantalla o PDF de la transferencia.</small>
+                        <label class="form-label fw-bold small">Adjuntar Comprobante de Pago *:</label>
+                        <input class="form-control form-control-sm" type="file" id="inputComprobante" accept="image/*,.pdf" required>
+                        <small class="texto-secundario" style="font-size: 0.75rem;">Obligatorio para transferencias o Mercado Pago (imagen o PDF).</small>
                     </div>
                 </div>
             `;
@@ -465,15 +490,27 @@
                 <button class="btn btn-accion-primaria w-100 py-2 fw-bold mb-2" onclick="procesarPedidoConPago()">Confirmar y Enviar Pedido 🚀</button>
                 <button class="btn btn-outline-secondary w-100 btn-sm" onclick="volverAlCarrito()">⬅️ Volver al Carrito</button>
             `;
+
+            toggleComprobante();
         }
 
         function toggleComprobante() {
-            const efectivo = document.getElementById('pagoEfectivo').checked;
+            const efectivo = document.getElementById('pagoEfectivo')?.checked;
             const seccion = document.getElementById('seccionComprobante');
+            const inputComp = document.getElementById('inputComprobante');
+            if (!seccion) return;
+
             if (efectivo) {
                 seccion.style.display = 'none';
+                if (inputComp) {
+                    inputComp.required = false;
+                    inputComp.value = '';
+                }
             } else {
                 seccion.style.display = 'block';
+                if (inputComp) {
+                    inputComp.required = true;
+                }
             }
         }
 
@@ -481,13 +518,27 @@
             const usuarioActual = JSON.parse(localStorage.getItem('usuarioLogueado'));
 
             if (!usuarioActual || !usuarioActual.id_cliente) {
-                alert('No se encontró el perfil de cliente asociado a este usuario. Por favor vuelve a iniciar sesión.');
-                window.location.href = '../login.html';
+                notificar('No se encontró el perfil de cliente asociado a este usuario. Vuelve a iniciar sesión.', 'error');
+                setTimeout(() => {
+                    window.location.href = '../login.html';
+                }, 1200);
+                return;
+            }
+
+            if (carrito.length === 0) {
+                notificar('Tu carrito está vacío.', 'advertencia');
                 return;
             }
 
             const metodoPago = document.querySelector('input[name="metodoPago"]:checked').value;
             const inputComp = document.getElementById('inputComprobante');
+            
+            const requiereComprobante = metodoPago !== 'Efectivo al Retirar';
+            if (requiereComprobante && (!inputComp || !inputComp.files || inputComp.files.length === 0)) {
+                notificar('Debes adjuntar el comprobante de pago para continuar con la transferencia o pago digital.', 'advertencia');
+                inputComp?.focus();
+                return;
+            }
 
             const montoSubtotal = carrito.reduce((acc, i) => acc + (i.precio * i.cantidad), 0);
             const montoDescuento = tieneDescuentoFrecuencia ? montoSubtotal * 0.15 : 0;
@@ -501,7 +552,7 @@
             formData.append('canal_notificacion', 'WhatsApp');
             formData.append('metodo_pago', metodoPago);
 
-            if (metodoPago !== 'Efectivo al Retirar' && inputComp && inputComp.files.length > 0) {
+            if (requiereComprobante && inputComp && inputComp.files.length > 0) {
                 formData.append('comprobante_pago', inputComp.files[0]);
             }
 
@@ -515,16 +566,18 @@
             try {
                 const res = await fetch(`${API}/pedidos`, {
                     method: 'POST',
+                    headers: obtenerHeadersAuth(),
+                    credentials: 'include',
                     body: formData
                 });
 
                 const data = await res.json();
                 if (!res.ok) {
-                    alert(data.error || 'Error al procesar el pedido');
+                    notificar(data.error || 'Error al procesar el pedido.', 'error');
                     return;
                 }
 
-                alert(`¡Pedido registrado con éxito! Código: ${data.codigo_unico}\nTe hemos enviado un correo con los detalles.`);
+                notificar(`¡Pedido registrado con éxito! Código: ${data.codigo_unico}. Te enviamos un correo con los detalles.`, 'exito');
                 
                 carrito = [];
                 pasoActual = 'carrito';
@@ -534,11 +587,13 @@
                 const offcanvas = bootstrap.Offcanvas.getInstance(offcanvasEl);
                 if (offcanvas) offcanvas.hide();
 
-                location.reload();
+                setTimeout(() => {
+                    location.reload();
+                }, 1400);
 
             } catch (err) {
                 console.error('Error al enviar pedido:', err);
-                alert('Error de conexión con el servidor.');
+                notificar('Error de conexión con el servidor al procesar el pedido.', 'error');
             }
         }
 

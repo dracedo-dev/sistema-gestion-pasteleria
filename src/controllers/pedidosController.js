@@ -28,7 +28,17 @@ const crearPedido = async (req, res) => {
         }
         
         // 2. Archivo de comprobante gestionado por Multer
+        const metodoPagoLimpio = (metodo_pago || 'Transferencia Bancaria').trim();
+        const requiereComprobante = metodoPagoLimpio.toLowerCase() !== 'efectivo al retirar';
         const comprobante_pago = req.file ? req.file.filename : null;
+
+        if (requiereComprobante && !comprobante_pago) {
+            await client.query('ROLLBACK');
+            return res.status(400).json({
+                error: 'El comprobante de pago es obligatorio cuando seleccionas Transferencia Bancaria o Mercado Pago.'
+            });
+        }
+
 
         // 3. Parsear los ítems que vienen como string JSON desde el FormData
         let productosArray = [];
@@ -44,14 +54,15 @@ const crearPedido = async (req, res) => {
             return res.status(400).json({ error: 'El carrito está vacío o no se enviaron productos.' });
         }
 
-        // 4. Verificar descuento de frecuencia del cliente
+        // 4. Verificar descuento de frecuencia del cliente (3.er, 6.to, 9.no, 12.do, etc.)
         const clienteRes = await client.query('SELECT pedidos_completados FROM clientes WHERE id_cliente = $1', [id_cliente]);
-        const pedidosCompletados = clienteRes.rows.length > 0 ? clienteRes.rows[0].pedidos_completados : 0;
-        
-        const aplicaDescuentoFrecuencia = (pedidosCompletados > 0 && pedidosCompletados % 4 === 3);
+        const pedidosCompletados = clienteRes.rows.length > 0 ? Number(clienteRes.rows[0].pedidos_completados || 0) : 0;
+        const numeroProximoPedido = pedidosCompletados + 1;
+
+        const aplicaDescuentoFrecuencia = numeroProximoPedido >= 3 && numeroProximoPedido % 3 === 0;
 
         const subtotalNum = parseFloat(monto_subtotal);
-        let descuentoFinal = parseFloat(monto_descuento) || 0;
+        let descuentoFinal = aplicaDescuentoFrecuencia ? subtotalNum * 0.15 : 0;
 
         // Si le toca descuento por frecuencia y no se había aplicado, lo sumamos
         if (aplicaDescuentoFrecuencia && descuentoFinal === 0) {
